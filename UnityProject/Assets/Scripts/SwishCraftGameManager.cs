@@ -14,8 +14,9 @@ namespace SwishCraft
     public class SwishCraftGameManager : MonoBehaviour
     {
         [Header("Game Rules")]
-        [SerializeField] private float roundDurationSeconds = 75f; // 75s gives room for live play development + swish extensions!
+        [SerializeField] private float roundDurationSeconds = 75f;
         [SerializeField] private float cleanSwishTimeBonus = 2.5f;
+        [SerializeField] private int opponentTargetScore = 24; // Fair, achievable 4th-Quarter Comeback Target to WIN!
 
         private Camera courtCamera;
         private HoopAssembly hoop;
@@ -34,6 +35,7 @@ namespace SwishCraft
         private int playCounter = 0;
         private float timeRemaining = 75f;
         private bool roundActive = false;
+        private bool hasAnnouncedLead = false;
         private bool waitingForNextPlayDelay = false;
         private float nextPlayDelayTimer = 0f;
 
@@ -368,6 +370,7 @@ namespace SwishCraft
             playCounter = 0;
             timeRemaining = roundDurationSeconds;
             roundActive = true;
+            hasAnnouncedLead = false;
             waitingForNextPlayDelay = false;
 
             if (gameOverPanel != null)
@@ -383,7 +386,8 @@ namespace SwishCraft
             shooter.InputEnabled = false;
             shooter.PrepareHeldBallState();
 
-            float defCloseoutSpeed = Mathf.Clamp(1.0f + streak * 0.08f + totalMakes * 0.03f, 1.0f, 1.55f);
+            // Fair closeout scaling capped at 1.30x so late-game defenders stay competitive without becoming unfair!
+            float defCloseoutSpeed = Mathf.Clamp(1.0f + streak * 0.05f + totalMakes * 0.015f, 1.0f, 1.30f);
             playDirector.StartNextPlay(playCounter, defCloseoutSpeed);
             playCounter++;
 
@@ -401,7 +405,7 @@ namespace SwishCraft
             if (playHintText != null) playHintText.text = tacticalHint;
             if (contestMeterText != null)
             {
-                contestMeterText.text = "PLAY DEVELOPING • GET READY FOR THE PASS...";
+                contestMeterText.text = "PLAY DEVELOPING • HOOP LOCKED IN VIEW...";
                 contestMeterText.color = new Color(0.75f, 0.85f, 1f);
             }
         }
@@ -420,7 +424,7 @@ namespace SwishCraft
             streak++;
             totalMakes++;
 
-            bool quickRhythmRelease = catchRhythmSec <= 0.95f;
+            bool quickRhythmRelease = catchRhythmSec <= 1.25f; // Fair 1.25s rhythm window!
             int multiplier = Mathf.Clamp(1 + (streak / 2) + (quickRhythmRelease ? 1 : 0), 1, 6);
             int basePoints = isCleanSwish ? 3 : 2;
             int earned = basePoints * multiplier;
@@ -433,9 +437,15 @@ namespace SwishCraft
             }
 
             string rhythmTag = quickRhythmRelease ? " • RHYTHM!" : "";
-            string contestTag = contest01 > 0.55f ? " (TOUGH CONTEST!)" : "";
+            string contestTag = contest01 > 0.55f ? " (CONTESTED!)" : "";
 
-            if (isCleanSwish)
+            if (!hasAnnouncedLead && score >= opponentTargetScore)
+            {
+                hasAnnouncedLead = true;
+                if (isCleanSwish) timeRemaining += cleanSwishTimeBonus;
+                ShowCallout($"YOU TOOK THE LEAD! ({score}-{opponentTargetScore - 1})", new Color(0.25f, 1f, 0.58f));
+            }
+            else if (isCleanSwish)
             {
                 timeRemaining += cleanSwishTimeBonus;
                 ShowCallout($"SPLASH! +{earned}{rhythmTag} (+{cleanSwishTimeBonus:0.0}s)", new Color(0.25f, 1f, 0.58f));
@@ -446,7 +456,7 @@ namespace SwishCraft
             }
             else
             {
-                ShowCallout($" SHOOTER'S ROLL! +{earned}{rhythmTag}", new Color(1f, 0.84f, 0.32f));
+                ShowCallout($"SHOOTER'S ROLL! +{earned}{rhythmTag}", new Color(1f, 0.84f, 0.32f));
             }
 
             RefreshHud();
@@ -459,7 +469,7 @@ namespace SwishCraft
             if (!roundActive) return;
 
             if (wasBlocked)
-                ShowCallout("REJECTED! RELEASE QUICKER!", new Color(1f, 0.32f, 0.32f));
+                ShowCallout("REJECTED! RELEASE BEFORE SMOTHERED!", new Color(1f, 0.32f, 0.32f));
             else if (streak >= 2)
                 ShowCallout("RIMMED OUT • STREAK RESET", new Color(1f, 0.45f, 0.38f));
 
@@ -480,11 +490,14 @@ namespace SwishCraft
         {
             int mult = Mathf.Clamp(1 + (streak / 2), 1, 5);
             if (scoreText != null)
-                scoreText.text = $"SCORE: {score}\n<size=26>BEST: {bestScore}</size>";
+            {
+                string status = score >= opponentTargetScore ? "<color=#48ff91>LEADING!</color>" : $"TARGET TO WIN: {opponentTargetScore}";
+                scoreText.text = $"YOU: {score}  <size=28>({status})</size>\n<size=24>BEST: {bestScore}</size>";
+            }
 
             if (streakText != null)
             {
-                string fireTag = streak >= 3 ? "HEATING UP " : "";
+                string fireTag = streak >= 3 ? "ON FIRE " : "";
                 streakText.text = $"{fireTag}x{mult}\n<size=25>STREAK: {streak}</size>";
                 streakText.color = streak >= 3 ? new Color(1f, 0.48f, 0.16f) : new Color(0.45f, 0.92f, 1f);
             }
@@ -502,28 +515,18 @@ namespace SwishCraft
 
             if (!roundActive) return;
 
-            // Advance Tactical Play Choreography & Defensive Closeouts!
-            float closeoutScale = Mathf.Clamp(1.0f + streak * 0.08f + totalMakes * 0.03f, 1.0f, 1.55f);
+            float closeoutScale = Mathf.Clamp(1.0f + streak * 0.05f + totalMakes * 0.015f, 1.0f, 1.30f);
             playDirector.TickPlay(Time.deltaTime, closeoutScale, out targetCamPos, out targetCamRot);
 
             if (courtCamera != null)
             {
-                courtCamera.transform.position = Vector3.Lerp(courtCamera.transform.position, targetCamPos, Time.deltaTime * 6.5f);
-                courtCamera.transform.rotation = Quaternion.Slerp(courtCamera.transform.rotation, targetCamRot, Time.deltaTime * 6.5f);
+                courtCamera.transform.position = Vector3.Lerp(courtCamera.transform.position, targetCamPos, Time.deltaTime * 7.5f);
+                courtCamera.transform.rotation = Quaternion.Slerp(courtCamera.transform.rotation, targetCamRot, Time.deltaTime * 7.5f);
             }
 
             UpdateLiveContestHud();
 
-            if (waitingForNextPlayDelay && !shooter.IsInFlight)
-            {
-                nextPlayDelayTimer -= Time.deltaTime;
-                if (nextPlayDelayTimer <= 0f)
-                {
-                    waitingForNextPlayDelay = false;
-                    LaunchNextOffensivePlay(instantCam: false);
-                }
-            }
-            else if (waitingForNextPlayDelay && shooter.IsInFlight && nextPlayDelayTimer > 0f)
+            if (waitingForNextPlayDelay)
             {
                 nextPlayDelayTimer -= Time.deltaTime;
                 if (nextPlayDelayTimer <= 0f)
@@ -555,30 +558,30 @@ namespace SwishCraft
 
             if (playDirector.CurrentStage == PlayExecutionStage.DevelopingAction)
             {
-                contestMeterText.text = "OFF-BALL CUTTING • WATCH THE PLAY DEVELOP...";
+                contestMeterText.text = "PLAY DEVELOPING • WATCH FOR YOUR PASS...";
                 contestMeterText.color = new Color(0.75f, 0.85f, 1f);
             }
             else if (playDirector.CurrentStage == PlayExecutionStage.CrispPassInFlight)
             {
-                contestMeterText.text = "PASS INCOMING! PREPARE YOUR FLICK!";
+                contestMeterText.text = "PASS INCOMING! FLICK TOWARD THE HOOP!";
                 contestMeterText.color = new Color(1f, 0.90f, 0.35f);
             }
             else if (playDirector.CurrentStage == PlayExecutionStage.CatchAndShootLive)
             {
                 int pct = Mathf.RoundToInt(playDirector.CurrentContestPercent * 100f);
-                if (pct < 20)
+                if (pct < 25)
                 {
-                    contestMeterText.text = $"WIDE OPEN ({pct}% CONTEST) • SHOOT IN RHYTHM!";
+                    contestMeterText.text = $"WIDE OPEN ({pct}% CONTEST) • SWIPE UP TO SHOOT!";
                     contestMeterText.color = new Color(0.28f, 1f, 0.58f);
                 }
-                else if (pct < 58)
+                else if (pct < 65)
                 {
-                    contestMeterText.text = $"DEFENDER CLOSING OUT ({pct}% CONTEST) • RELEASE NOW!";
+                    contestMeterText.text = $"DEFENDER CLOSING ({pct}% CONTEST) • GOOD LOOK!";
                     contestMeterText.color = new Color(1f, 0.84f, 0.28f);
                 }
                 else
                 {
-                    contestMeterText.text = $"HAND IN YOUR FACE! ({pct}% CONTESTED)";
+                    contestMeterText.text = $"HEAVILY CONTESTED ({pct}%) • RELEASE QUICK!";
                     contestMeterText.color = new Color(1f, 0.36f, 0.34f);
                 }
             }
@@ -590,13 +593,18 @@ namespace SwishCraft
             shooter.InputEnabled = false;
             courtAudio?.PlayBuzzer();
 
+            bool wonGame = score >= opponentTargetScore;
+            string banner = wonGame
+                ? "<color=#48ff91>VICTORY! CLUTCH WIN!</color>"
+                : "<color=#ff7b72>CLOSE GAME • RUN IT BACK!</color>";
+
             if (gameOverPanel != null)
             {
                 finalSummaryText.text =
-                    $"FINAL BUZZER!\n\n" +
-                    $"SCORE: {score}\n" +
-                    $"BEST SCORE: {bestScore}\n" +
-                    $"PLAYS EXECUTED: {totalMakes} MAKES";
+                    $"{banner}\n\n" +
+                    $"HOME (YOU): {score}  |  AWAY: {opponentTargetScore - 1}\n" +
+                    $"CAREER HIGH: {bestScore}\n" +
+                    $"BASKETS MADE: {totalMakes}";
                 gameOverPanel.SetActive(true);
             }
         }

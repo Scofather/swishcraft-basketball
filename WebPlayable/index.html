@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SwishCraft 3D v2.0 — Pro Playbook Edition</title>
+  <title>SwishCraft 3D v2.1 — Pro Playbook Edition</title>
   <style>
     :root {
       --bg: #070b14;
       --card: #111827;
       --border: #24324d;
-      --fg: #f8fafc;
+      --foreground: #f8fafc;
       --muted-foreground: #94a3b8;
       --primary: #38bdf8;
       --warning: #fbbf24;
@@ -20,7 +20,7 @@
     html, body {
       margin: 0; padding: 0;
       background: var(--bg);
-      color: var(--fg);
+      color: var(--foreground);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       touch-action: none;
       user-select: none;
@@ -32,50 +32,58 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
-    .hud-group { display: flex; align-items: center; gap: 12px; }
+    .hud-group { display: flex; align-items: center; gap: 10px; }
     .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-foreground); font-weight: 700; }
     .val { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, monospace; }
     .val-sm { font-size: 17px; font-weight: 800; color: var(--muted-foreground); font-family: ui-monospace, SFMono-Regular, monospace; }
-    .divider { width: 1px; height: 28px; background: var(--border); }
+    .pill-lead {
+      padding: 3px 9px; border-radius: 999px; background: #1e293b; border: 1px solid var(--border);
+      font-size: 11px; font-weight: 800;
+    }
     .btn-sm {
-      background: #1e293b; color: var(--fg); border: 1px solid var(--border);
+      background: #1e293b; color: var(--foreground); border: 1px solid var(--border);
       border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .viewport {
       position: relative; border-radius: 16px; overflow: hidden;
       border: 1px solid var(--border); background: var(--card);
     }
-    #courtCanvas { display: block; width: 100%; height: min(75vh, 560px); cursor: grab; touch-action: none; }
+    #courtCanvas { display: block; width: 100%; height: min(76vh, 560px); cursor: grab; touch-action: none; }
     #courtCanvas:active { cursor: grabbing; }
-    .top-bar {
-      pointer-events: none; position: absolute; top: 10px; left: 10px; right: 10px;
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-    }
     .play-card {
-      background: rgba(17, 24, 39, 0.88); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px 12px; max-width: 68%;
+      pointer-events: none; position: absolute; top: 10px; left: 10px;
+      background: rgba(17, 24, 39, 0.86); border: 1px solid var(--border);
+      border-radius: 12px; padding: 7px 10px; max-width: 40%;
     }
-    .play-title { font-size: 13px; font-weight: 800; color: var(--primary); }
-    .play-hint { font-size: 12px; color: var(--muted-foreground); margin-top: 2px; line-height: 1.3; }
+    .play-title { font-size: 12px; font-weight: 800; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .play-hint { font-size: 11px; color: var(--muted-foreground); margin-top: 2px; line-height: 1.25; }
     .radar-card {
-      background: rgba(17, 24, 39, 0.88); border: 1px solid var(--border);
-      border-radius: 12px; padding: 6px; display: flex; flex-direction: column; align-items: center;
+      pointer-events: none; position: absolute; top: 10px; right: 10px;
+      background: rgba(17, 24, 39, 0.86); border: 1px solid var(--border);
+      border-radius: 12px; padding: 4px; display: flex; flex-direction: column; align-items: center;
     }
-    .radar-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted-foreground); margin-top: 2px; }
+    .power-wrap {
+      pointer-events: none; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: rgba(17, 24, 39, 0.90); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .power-bar { position: relative; width: 14px; height: 128px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .power-sweet { position: absolute; left: 0; right: 0; bottom: 44%; height: 30%; background: rgba(16, 185, 129, 0.35); border-top: 1px solid #34d399; border-bottom: 1px solid #34d399; }
+    .power-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: #10b981; border-radius: 999px; }
     .callout {
-      pointer-events: none; position: absolute; left: 0; right: 0; top: 96px;
-      text-align: center; font-weight: 900; font-size: 24px;
-      opacity: 0; transition: opacity 0.2s ease; text-shadow: 0 2px 8px rgba(0,0,0,0.75);
+      pointer-events: none; position: absolute; left: 0; right: 0; bottom: 64px;
+      text-align: center; font-weight: 900; font-size: 23px;
+      opacity: 0; transition: opacity 0.2s ease; text-shadow: 0 2px 8px rgba(0,0,0,0.8);
     }
     .bottom-bar {
-      pointer-events: none; position: absolute; bottom: 10px; left: 12px; right: 12px;
+      pointer-events: none; position: absolute; bottom: 8px; left: 12px; right: 12px;
       display: flex; justify-content: center;
     }
     .contest-box {
       width: 100%; max-width: 440px; background: rgba(17, 24, 39, 0.90);
       border: 1px solid var(--border); border-radius: 12px; padding: 6px 12px;
     }
-    .contest-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+    .contest-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 4px; gap: 8px; }
     .bar-bg { width: 100%; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
     .bar-fill { height: 100%; width: 0%; background: #10b981; transition: width 0.08s linear; }
     .overlay {
@@ -83,13 +91,14 @@
       display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center;
     }
     .hidden { display: none !important; }
+    .flex { display: flex; }
     .modal {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
       padding: 24px; max-width: 360px; width: 100%;
     }
     .stats-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      margin: 16px 0; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      margin: 14px 0; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
     }
     .btn-primary {
       width: 100%; padding: 12px 16px; border-radius: 12px; border: none;
@@ -101,12 +110,13 @@
   <div class="wrap">
     <div class="hud">
       <div class="hud-group">
-        <div><div class="label">Score</div><div id="scoreVal" class="val">0</div></div>
-        <div class="divider"></div>
-        <div><div class="label">Best</div><div id="bestVal" class="val-sm">0</div></div>
+        <div><div class="label">Home (You)</div><div id="scoreVal" class="val">0</div></div>
+        <div class="label">VS</div>
+        <div><div class="label">Away</div><div id="awayScoreVal" class="val" style="color:var(--error)">23</div></div>
+        <span id="leadBadge" class="pill-lead">24 TO WIN</span>
       </div>
       <div style="text-align:center">
-        <div class="label">Game Clock</div>
+        <div class="label">4th Qtr Clock</div>
         <div id="timerVal" class="val" style="color:var(--warning)">75.0s</div>
       </div>
       <div class="hud-group">
@@ -120,14 +130,21 @@
 
     <div class="viewport">
       <canvas id="courtCanvas"></canvas>
-      <div class="top-bar">
-        <div class="play-card">
-          <div id="playNameLabel" class="play-title">PLAY 1: HIGH PICK &amp; POP (3PT)</div>
-          <div id="playHintLabel" class="play-hint">Set screen for PG, pop out to Top of the Key &amp; shoot off the catch!</div>
-        </div>
-        <div class="radar-card">
-          <canvas id="tacticalRadar" width="88" height="76"></canvas>
-          <span class="radar-label">Play Radar</span>
+
+      <div class="play-card">
+        <div id="playNameLabel" class="play-title">PLAY 1: PICK &amp; POP (3PT)</div>
+        <div id="playHintLabel" class="play-hint">Screen for PG, pop to Top of the Key &amp; shoot!</div>
+      </div>
+
+      <div class="radar-card">
+        <canvas id="tacticalRadar" width="76" height="64"></canvas>
+      </div>
+
+      <div id="powerMeterWrap" class="power-wrap hidden">
+        <span id="powerZoneLabel" style="font-size:11px; font-weight:900; font-family:monospace">GREEN!</span>
+        <div class="power-bar">
+          <div class="power-sweet"></div>
+          <div id="powerFill" class="power-fill"></div>
         </div>
       </div>
 
@@ -145,14 +162,15 @@
 
       <div id="gameOverOverlay" class="overlay hidden">
         <div class="modal">
-          <div class="label" style="color:var(--warning); margin-bottom:6px">Final Buzzer • Regulation Over</div>
-          <div id="finalScoreText" style="font-size:32px; font-weight:900; font-family:monospace">0 PTS</div>
+          <div id="outcomeBadge" style="font-size:14px; font-weight:900; color:var(--success); margin-bottom:6px">🏆 VICTORY!</div>
+          <div id="finalScoreText" style="font-size:32px; font-weight:900; font-family:monospace">28 - 23</div>
+          <div id="outcomeSubtext" style="font-size:12px; color:var(--muted-foreground); margin-top:4px">You won!</div>
           <div class="stats-grid">
-            <div><div class="label">FGM</div><div id="finalMakesText" class="val-sm" style="color:var(--fg)">0</div></div>
+            <div><div class="label">Makes</div><div id="finalMakesText" class="val-sm" style="color:var(--foreground)">0</div></div>
             <div><div class="label">Swishes</div><div id="finalSwishesText" class="val-sm" style="color:var(--success)">0</div></div>
-            <div><div class="label">Rhythm</div><div id="finalRhythmText" class="val-sm" style="color:var(--primary)">0</div></div>
+            <div><div class="label">Best</div><div id="finalBestText" class="val-sm" style="color:var(--primary)">0</div></div>
           </div>
-          <button id="restartBtn" class="btn-primary" type="button">Run Playbook Again (75s)</button>
+          <button id="restartBtn" class="btn-primary" type="button">Play Another 4th Quarter (Beat 23 PTS)</button>
         </div>
       </div>
     </div>
@@ -161,7 +179,6 @@
     (() => {
       // =========================================================================
       // 1. REALISTIC ARENA WEB AUDIO SYNTHESIZER
-      //    (Leather Dribble, Sneaker Squeak, Pass Whoosh, Catch Pop, Swish, Rim)
       // =========================================================================
       let audioCtx = null;
       let sfxEnabled = true;
@@ -176,7 +193,7 @@
         return audioCtx;
       }
 
-      function playDribbleBounce(vol = 0.14) {
+      function playDribbleBounce(vol = 0.12) {
         const ctx = ensureAudio();
         if (!ctx) return;
         const osc = ctx.createOscillator();
@@ -197,10 +214,10 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
-        const base = 2400 + Math.random() * 550;
+        const base = 2400 + Math.random() * 500;
         osc.frequency.setValueAtTime(base, ctx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(base * 0.78, ctx.currentTime + 0.075);
-        gain.gain.setValueAtTime(0.045, ctx.currentTime);
+        gain.gain.setValueAtTime(0.04, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
         osc.connect(gain).connect(ctx.destination);
         osc.start();
@@ -259,7 +276,7 @@
       function playRimClang(intensity = 1) {
         const ctx = ensureAudio();
         if (!ctx) return;
-        const vol = Math.min(0.26, Math.max(0.05, intensity * 0.17));
+        const vol = Math.min(0.25, Math.max(0.05, intensity * 0.16));
         [385, 615].forEach((freq) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -281,7 +298,7 @@
         osc.type = 'sine';
         osc.frequency.setValueAtTime(148, ctx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(65, ctx.currentTime + 0.12);
-        gain.gain.setValueAtTime(Math.min(0.30, intensity * 0.22), ctx.currentTime);
+        gain.gain.setValueAtTime(Math.min(0.28, intensity * 0.21), ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.13);
         osc.connect(gain).connect(ctx.destination);
         osc.start();
@@ -303,92 +320,87 @@
       }
 
       // =========================================================================
-      // 2. 5 AUTHENTIC BASKETBALL PLAYS + ARTICULATED 3D PLAYERS & DEFENDERS
+      // 2. HOOP-LOCKED CAMERA + 5 FAIR, WINNABLE BASKETBALL PLAYS
       // =========================================================================
       const canvas = document.getElementById('courtCanvas');
       const ctx2d = canvas.getContext('2d');
       const radarCanvas = document.getElementById('tacticalRadar');
       const radarCtx = radarCanvas.getContext('2d');
 
+      const AWAY_SCORE = 23; // Score 24+ PTS to win the 4th-quarter comeback!
       const GRAVITY = -9.81;
       const BALL_RADIUS = 0.12;
-      const RIM_RADIUS = 0.235;
+      const RIM_RADIUS = 0.245; // Fair, authentic rim cylinder generosity
       const RIM_TUBE_RADIUS = 0.015;
       const RIM_HEIGHT = 3.05;
       const RIM_Z = -0.38;
       const RIM_SEGMENTS = 16;
 
-      // 5 Tactical Half-Court & Transition Plays
+      // 5 Tactical Plays — carefully spaced so user NEVER cuts directly under the backboard,
+      // keeping the hoop & backboard 100% visible in the upper-middle viewport at all times!
       const PLAYBOOK = [
         {
           title: 'PLAY 1: HIGH PICK & POP (3PT)',
-          hint: 'Set the elbow screen for your PG, pop back to the Top of the Key & Catch-and-Shoot!',
-          dur: 2.05,
-          bigScreens: false,
-          pg: [[-1.8, -6.9], [0.35, -5.9], [2.25, -4.3]],
-          big: [[-2.4, -1.8], [-2.1, -1.6], [-1.7, -1.4]],
-          user: [[-0.25, -5.35], [-0.15, -6.65]],
-          def1: [[-1.5, -5.8], [1.8, -4.0]],
-          def2: [[-0.2, -4.5], [1.15, -4.15]] // Blitzes driving PG, then scrambles out to contest you!
-        },
-        {
-          title: 'PLAY 2: DRIVE & KICK WING 3PT',
-          hint: 'PG penetrates the paint & collapses your defender — spot up on the Right Wing for the kickout!',
-          dur: 1.90,
-          bigScreens: false,
-          pg: [[-1.5, -6.6], [-0.7, -4.1], [-0.25, -2.15]],
-          big: [[-2.3, -1.6], [-2.5, -1.4], [-2.5, -1.4]],
-          user: [[3.05, -6.2], [3.10, -5.50]],
-          def1: [[-1.2, -5.4], [-0.35, -1.75]],
-          def2: [[2.05, -4.3], [0.55, -2.35]] // Helps in paint, leaving Right Wing wide open on the catch!
-        },
-        {
-          title: 'PLAY 3: PIN-DOWN SCREEN CURL',
-          hint: "Curl hard off your Center's pin-down screen from under the rim out to the Left Wing!",
-          dur: 2.20,
-          bigScreens: true,
-          pg: [[1.35, -6.65], [0.8, -6.35], [0.4, -6.15]],
-          big: [[-1.8, -3.7], [-1.95, -4.15], [-1.1, -2.1]],
-          user: [[-0.75, -2.2], [-2.85, -5.60]],
-          def1: [[1.05, -5.4], [0.4, -5.1]],
-          def2: [[-0.5, -1.9], [-1.55, -3.85]] // Clipped on Center's pin-down screen!
-        },
-        {
-          title: 'PLAY 4: HORNS GIVE & GO ELBOW JUMPER',
-          hint: 'Cut off the Horns elbow rub into the free-throw nail for a rhythm mid-range pull-up!',
+          hint: 'Screen for PG at elbow, pop to Top of the Key & shoot wide open!',
           dur: 1.80,
-          bigScreens: true,
-          pg: [[-2.45, -5.5], [-2.05, -4.8], [-1.8, -4.5]],
-          big: [[1.35, -4.5], [1.10, -4.8], [1.45, -2.1]],
-          user: [[2.35, -6.35], [0.15, -4.55]],
-          def1: [[-1.95, -4.5], [-1.55, -4.0]],
-          def2: [[1.95, -5.5], [1.32, -4.9]]
+          bigScreens: false,
+          pg: [[-1.7, -6.5], [0.4, -5.6], [2.2, -4.1]],
+          big: [[-2.4, -1.8], [-2.1, -1.6], [-1.7, -1.4]],
+          user: [[-0.25, -5.15], [-0.10, -6.30]],
+          def1: [[-1.4, -5.6], [1.8, -3.8]],
+          def2: [[0.2, -4.2], [1.55, -3.55]]
         },
         {
-          title: 'PLAY 5: FASTBREAK TRAILER DEEP 3PT',
-          hint: 'Trail the fastbreak down center court — catch the pitch-back for a Deep Logo Three!',
-          dur: 1.85,
+          title: 'PLAY 2: DRIVE & KICK (RIGHT WING)',
+          hint: 'PG drives the lane & draws your defender — spot up on Right Wing!',
+          dur: 1.70,
           bigScreens: false,
-          pg: [[0.95, -8.2], [1.1, -5.5], [0.85, -3.5]],
-          big: [[-1.8, -7.1], [-1.6, -3.4], [-1.4, -1.8]],
-          user: [[-0.15, -9.1], [0.0, -7.15]],
-          def1: [[0.7, -5.5], [0.65, -2.8]],
-          def2: [[-0.35, -4.9], [-0.2, -3.25]]
+          pg: [[-1.4, -6.3], [-0.6, -3.9], [-0.3, -2.0]],
+          big: [[-2.3, -1.6], [-2.5, -1.4], [-2.5, -1.4]],
+          user: [[2.65, -5.85], [2.75, -5.30]],
+          def1: [[-1.1, -5.2], [-0.35, -1.75]],
+          def2: [[1.65, -3.9], [0.15, -1.95]]
+        },
+        {
+          title: 'PLAY 3: PIN-DOWN CURL (LEFT WING)',
+          hint: "Curl off your Center's pin-down screen onto the Left Wing!",
+          dur: 1.90,
+          bigScreens: true,
+          pg: [[1.3, -6.4], [0.8, -6.1], [0.5, -5.9]],
+          big: [[-1.7, -3.7], [-1.85, -4.1], [-1.2, -2.0]],
+          user: [[-1.05, -3.85], [-2.65, -5.40]],
+          def1: [[1.0, -5.2], [0.4, -4.9]],
+          def2: [[-0.7, -3.0], [-1.45, -3.70]]
+        },
+        {
+          title: 'PLAY 4: HORNS GIVE & GO (FREE THROW)',
+          hint: 'Cut off the Horns elbow screen right to the Free-Throw Line!',
+          dur: 1.60,
+          bigScreens: true,
+          pg: [[-2.3, -5.4], [-1.9, -4.8], [-1.7, -4.5]],
+          big: [[1.4, -4.4], [1.15, -4.7], [1.5, -2.1]],
+          user: [[2.05, -5.95], [0.08, -4.60]],
+          def1: [[-1.9, -4.4], [-1.5, -3.9]],
+          def2: [[1.85, -5.2], [1.45, -4.6]]
+        },
+        {
+          title: 'PLAY 5: FASTBREAK TRAILER 3PT',
+          hint: 'Trail the fastbreak down center court for a clean rhythm 3!',
+          dur: 1.70,
+          bigScreens: false,
+          pg: [[1.1, -7.7], [1.2, -5.3], [1.0, -3.4]],
+          big: [[-1.8, -6.8], [-1.6, -3.3], [-1.4, -1.8]],
+          user: [[-0.12, -8.1], [0.0, -6.65]],
+          def1: [[0.8, -5.2], [0.8, -2.6]],
+          def2: [[-0.6, -4.6], [-0.55, -2.55]]
         }
       ];
 
-      // Articulated Court Actor state
       function makeActor(id, team, jerseyNum, jerseyColor, skinColor) {
         return {
           id, team, jerseyNum, jerseyColor, skinColor,
-          x: 0, y: 0, z: -5,
-          yaw: 0,
-          stride: 0,
-          speed: 0,
-          handsUp: 0,       // 0..1 defensive contest arm raise
-          screenStance: 0,  // 0..1 sturdy pick stance
-          jumpY: 0,
-          jumpTimer: 0
+          x: 0, y: 0, z: -5, yaw: 0, stride: 0, speed: 0,
+          handsUp: 0, screenStance: 0, jumpY: 0, jumpTimer: 0
         };
       }
 
@@ -399,46 +411,41 @@
         def2: makeActor('X2', 'away', '23', '#dc2626', '#c68642')
       };
 
-      // Stage machine: 'DEVELOPING' | 'PASSING' | 'CATCH_LIVE' | 'SHOT_FLIGHT' | 'POST_SHOT'
       let playStage = 'DEVELOPING';
       let playIdx = 0;
       let activePlay = PLAYBOOK[0];
       let stageTimer = 0;
       let catchRhythmTimer = 0;
-      let contestPct = 0; // 0..1
+      let contestPct = 0;
       let releaseContestSnapshot = 0;
       let releaseRhythmSnapshot = 0;
-      let userPos = { x: 0, y: 1.25, z: -5.4 };
-      let userCatchSpot = { x: 0, y: 1.25, z: -6.65 };
-      let def2CloseoutGoal = { x: 0, z: -5.6 };
+      let userPos = { x: 0, y: 1.25, z: -5.2 };
+      let userCatchSpot = { x: 0, y: 1.25, z: -6.3 };
+      let def2CloseoutGoal = { x: 0, z: -5.2 };
       let passStartPos = { x: 0, y: 1.35, z: -4 };
       let lastDribbleHalfCycle = -1;
 
-      // Game Stats
       let score = 0;
       let bestScore = Number(localStorage.getItem('swishcraft_pro_best') || 0);
       let streak = 0;
       let totalMakes = 0;
       let totalSwishes = 0;
-      let totalRhythmMakes = 0;
       let timeLeft = 75.0;
       let roundActive = true;
+      let tookLeadAnnounced = false;
       let postShotTimer = 0;
-
-      // Net & Hoop state
       let netRipple = 0;
       let particles = [];
 
-      // Camera State
+      // Elevated Hoop-Locked Camera State
       const cam = {
-        x: 0, y: 1.9, z: -7.5,
-        targetX: 0, targetY: 1.9, targetZ: -7.5,
-        yaw: 0, pitch: 0.14,
-        targetYaw: 0, targetPitch: 0.14,
-        fovDeg: 57
+        x: 0, y: 2.3, z: -8.5,
+        targetX: 0, targetY: 2.3, targetZ: -8.5,
+        yaw: 0, pitch: 0.05,
+        targetYaw: 0, targetPitch: 0.05,
+        fovDeg: 58
       };
 
-      // Basketball State
       const ball = {
         x: 0, y: 1.25, z: -5,
         vx: 0, vy: 0, vz: 0,
@@ -452,15 +459,14 @@
         prevY: 1.25
       };
 
-      // Touch / Mouse Flick State
       let isDragging = false;
       let dragStart = { x: 0, y: 0 };
       let dragCurrent = { x: 0, y: 0 };
       let swipeSamples = [];
 
-      // UI Refs
+      // UI Elements
       const scoreEl = document.getElementById('scoreVal');
-      const bestEl = document.getElementById('bestVal');
+      const leadBadgeEl = document.getElementById('leadBadge');
       const timerEl = document.getElementById('timerVal');
       const streakEl = document.getElementById('streakBadge');
       const playNameEl = document.getElementById('playNameLabel');
@@ -469,11 +475,12 @@
       const contestPctEl = document.getElementById('contestPctText');
       const contestFillEl = document.getElementById('contestFillBar');
       const calloutEl = document.getElementById('calloutBanner');
+      const powerWrapEl = document.getElementById('powerMeterWrap');
+      const powerFillEl = document.getElementById('powerFill');
+      const powerZoneEl = document.getElementById('powerZoneLabel');
       const overlayEl = document.getElementById('gameOverOverlay');
       const soundBtn = document.getElementById('soundBtn');
       const restartBtn = document.getElementById('restartBtn');
-
-      bestEl.textContent = bestScore;
 
       soundBtn.addEventListener('click', () => {
         sfxEnabled = !sfxEnabled;
@@ -499,9 +506,7 @@
           actor.z += (dz / dist) * step;
         }
         actor.speed = step / Math.max(0.0001, dt);
-        if (actor.speed > 0.25) {
-          actor.stride += dt * actor.speed * 3.5;
-        }
+        if (actor.speed > 0.25) actor.stride += dt * actor.speed * 3.5;
 
         const ldx = lookX - actor.x;
         const ldz = lookZ - actor.z;
@@ -518,12 +523,10 @@
 
         if (actor.jumpTimer > 0) {
           actor.jumpTimer -= dt;
-          if (actor.jumpTimer <= 0) {
-            actor.jumpTimer = 0;
-            actor.jumpY = 0;
-          } else {
+          if (actor.jumpTimer <= 0) { actor.jumpTimer = 0; actor.jumpY = 0; }
+          else {
             const norm = 1 - actor.jumpTimer / 0.52;
-            actor.jumpY = Math.sin(norm * Math.PI) * 0.54;
+            actor.jumpY = Math.sin(norm * Math.PI) * 0.48;
           }
         }
       }
@@ -543,13 +546,20 @@
         userPos = { x: activePlay.user[0][0], y: 1.25, z: activePlay.user[0][1] };
         userCatchSpot = { x: activePlay.user[1][0], y: 1.25, z: activePlay.user[1][1] };
 
-        // Defender closeout destination stops 0.96m directly on your shooting line to the hoop!
+        // VISIBILITY & FAIRNESS FIX:
+        // Defender closes out angled 0.44m off to the side of your shooting lane so they NEVER stand
+        // directly between the camera and the hoop!
         const toHoopX = 0 - userCatchSpot.x;
         const toHoopZ = RIM_Z - userCatchSpot.z;
         const toHoopLen = Math.hypot(toHoopX, toHoopZ) || 1;
+        const fx = toHoopX / toHoopLen;
+        const fz = toHoopZ / toHoopLen;
+        const rx = fz, rz = -fx;
+        const sideSign = userCatchSpot.x >= 0 ? -1 : 1;
+
         def2CloseoutGoal = {
-          x: userCatchSpot.x + (toHoopX / toHoopLen) * 0.96,
-          z: userCatchSpot.z + (toHoopZ / toHoopLen) * 0.96
+          x: userCatchSpot.x + fx * 1.14 + rx * (0.44 * sideSign),
+          z: userCatchSpot.z + fz * 1.14 + rz * (0.44 * sideSign)
         };
 
         ball.inFlight = false;
@@ -558,6 +568,8 @@
         ball.touchedBoard = false;
         ball.blocked = false;
         isDragging = false;
+        powerWrapEl.classList.add('hidden');
+        powerWrapEl.classList.remove('flex');
 
         playStage = 'DEVELOPING';
         stageTimer = 0;
@@ -565,35 +577,34 @@
         contestPct = 0;
         lastDribbleHalfCycle = -1;
 
-        updateDesiredCamera(0.016);
+        updateHoopLockedCamera();
         if (instantCam) {
           cam.x = cam.targetX; cam.y = cam.targetY; cam.z = cam.targetZ;
           cam.yaw = cam.targetYaw; cam.pitch = cam.targetPitch;
         }
       }
 
-      function updateDesiredCamera() {
+      // HOOP-LOCKED ELEVATED CAMERA:
+      // Always sits elevated behind your player and looks directly toward the hoop centerline (y = 2.40m, z = -0.38m)
+      // so the orange rim, backboard, shooter's square, AND court players stay 100% visible!
+      function updateHoopLockedCamera() {
         const dx = 0 - userPos.x;
         const dz = RIM_Z - userPos.z;
         const len = Math.hypot(dx, dz) || 1;
         const fx = dx / len;
         const fz = dz / len;
 
-        cam.targetX = userPos.x - fx * 1.92;
-        cam.targetY = userPos.y + 0.62;
-        cam.targetZ = userPos.z - fz * 1.92;
+        const backDist = playStage === 'DEVELOPING' ? 2.65 : 2.28;
+        const camHeight = playStage === 'DEVELOPING' ? 2.38 : 2.18;
 
-        // While cutting off-ball, blend camera gaze slightly toward the ball-handler PG so you can read the play!
-        let focusX = 0, focusY = 2.58, focusZ = RIM_Z;
-        if (playStage === 'DEVELOPING') {
-          focusX = actors.pg.x * 0.35;
-          focusY = 2.15;
-          focusZ = actors.pg.z * 0.35 + RIM_Z * 0.65;
-        }
+        cam.targetX = userPos.x - fx * backDist;
+        cam.targetY = camHeight;
+        cam.targetZ = userPos.z - fz * backDist;
 
-        const lookDx = focusX - cam.targetX;
-        const lookDy = focusY - cam.targetY;
-        const lookDz = focusZ - cam.targetZ;
+        // Lock gaze directly onto the basket & upper key so the hoop is ALWAYS centered in the upper third!
+        const lookDx = 0 - cam.targetX;
+        const lookDy = 2.32 - cam.targetY;
+        const lookDz = RIM_Z - cam.targetZ;
         cam.targetYaw = Math.atan2(lookDx, lookDz);
         cam.targetPitch = Math.atan2(lookDy, Math.hypot(lookDx, lookDz));
       }
@@ -601,8 +612,16 @@
       function updateHud() {
         const mult = Math.min(5, 1 + Math.floor(streak / 2));
         scoreEl.textContent = score;
-        bestEl.textContent = bestScore;
+        scoreEl.style.color = score > AWAY_SCORE ? 'var(--success)' : 'var(--foreground)';
         streakEl.textContent = `${streak >= 3 ? '🔥 ' : ''}x${mult} (${streak})`;
+
+        if (score > AWAY_SCORE) {
+          leadBadgeEl.textContent = `LEADING +${score - AWAY_SCORE}`;
+          leadBadgeEl.style.color = 'var(--success)';
+        } else {
+          leadBadgeEl.textContent = `${AWAY_SCORE + 1 - score} PTS TO LEAD`;
+          leadBadgeEl.style.color = 'var(--muted-foreground)';
+        }
       }
 
       function startNewRound() {
@@ -610,17 +629,17 @@
         streak = 0;
         totalMakes = 0;
         totalSwishes = 0;
-        totalRhythmMakes = 0;
         playIdx = 0;
         timeLeft = 75.0;
         roundActive = true;
+        tookLeadAnnounced = false;
         overlayEl.classList.add('hidden');
         updateHud();
         startNextPlay(true);
       }
 
       // =========================================================================
-      // 3. JUMP-SHOT GATHER, CONTEST PRESSURE & BALLISTIC LAUNCH SOLVER
+      // 3. FAIR, FORGIVING & WINNABLE SHOOTER'S TOUCH BALLISTIC SOLVER
       // =========================================================================
       function getCanvasPoint(e) {
         const rect = canvas.getBoundingClientRect();
@@ -630,24 +649,32 @@
       function recordSwipeSample(pt) {
         const now = performance.now();
         swipeSamples.push({ x: pt.x, y: pt.y, t: now });
-        const cutoff = now - 85;
+        const cutoff = now - 90;
         while (swipeSamples.length > 1 && swipeSamples[0].t < cutoff) {
           swipeSamples.shift();
         }
       }
 
-      function computeLaunchVelocity(normVx, normVyUp, releaseOrigin, applyContestJitter) {
-        const fwdX = Math.sin(cam.yaw);
-        const fwdZ = Math.cos(cam.yaw);
-        const rightX = Math.cos(cam.yaw);
-        const rightZ = -Math.sin(cam.yaw);
+      // Maps drag distance + flick speed into a unified 0..1.4 power ratio where 1.0 = dead-center pure swish!
+      function evaluateShotPowerRatio(dragUpNorm, flickSpeedUp) {
+        // Blending total upward drag distance (55%) + flick release velocity (45%) makes both
+        // mouse/trackpad drags AND phone thumb flicks remarkably intuitive and consistent!
+        const dragRatio = dragUpNorm / 0.24;     // Dragging ~24% of canvas height = 1.0 sweet spot
+        const speedRatio = flickSpeedUp / 1.75;  // Flicking ~1.75 heights/sec = 1.0 sweet spot
+        return dragRatio * 0.55 + speedRatio * 0.45;
+      }
 
-        const toPlaneX = 0 - releaseOrigin.x;
-        const toPlaneZ = RIM_Z - releaseOrigin.z;
-        const horizDist = Math.max(2.4, toPlaneX * fwdX + toPlaneZ * fwdZ);
+      function computeLaunchVelocity(sideNorm, rawPowerRatio, releaseOrigin, applyContestPressure) {
+        // Align directly along the true 3D shooter-to-hoop centerline so a straight-up flick NEVER misses left/right!
+        const toHoopX = 0 - releaseOrigin.x;
+        const toHoopZ = RIM_Z - releaseOrigin.z;
+        const horizDist = Math.max(2.4, Math.hypot(toHoopX, toHoopZ));
+        const fwdX = toHoopX / horizDist;
+        const fwdZ = toHoopZ / horizDist;
+        const rightX = fwdZ;
+        const rightZ = -fwdX;
 
-        // High basketball jump-shot arc apex (1.38m above 3.05m rim)
-        const apexY = Math.max(RIM_HEIGHT + 1.38, releaseOrigin.y + 1.45);
+        const apexY = Math.max(RIM_HEIGHT + 1.42, releaseOrigin.y + 1.45);
         const g = Math.abs(GRAVITY);
         const vyIdeal = Math.sqrt(2 * g * (apexY - releaseOrigin.y));
         const tUp = vyIdeal / g;
@@ -655,27 +682,36 @@
         const flightT = tUp + tDown;
         const vzIdeal = horizDist / flightT;
 
-        const sweetSpotSpeed = 1.92;
-        const rawRatio = normVyUp / sweetSpotSpeed;
-        let tunedRatio = 0.65 * rawRatio + 0.35 * Math.sqrt(Math.max(0.1, rawRatio));
-        let sideSpeed = normVx * 2.55;
+        // FAIR SWEET-SPOT COMPRESSION:
+        // Any power inside [0.76 .. 1.24] compresses gently into the hoop's cylinder so good shots go IN!
+        const delta = rawPowerRatio - 1.0;
+        let fairRatio;
+        if (Math.abs(delta) <= 0.24) {
+          fairRatio = 1.0 + delta * 0.28;
+        } else {
+          fairRatio = 1.0 + Math.sign(delta) * (0.067 + (Math.abs(delta) - 0.24) * 0.58);
+        }
+        fairRatio = Math.max(0.72, Math.min(1.26, fairRatio));
 
-        // REALISM: Defensive Closeout Pressure!
-        // If you hold the ball until the defender has a hand right in your face (> 60% contest),
-        // shooting rushed over an outstretched hand slightly perturbs your release line.
-        if (applyContestJitter && contestPct > 0.60) {
-          const pressure = (contestPct - 0.60) / 0.40;
-          sideSpeed += (Math.random() * 1.1 - 0.55) * pressure;
-          tunedRatio += (Math.random() * 0.12 - 0.06) * pressure;
+        // Forgiving lateral deadzone: small accidental thumb drift (< 0.08) snaps dead-center!
+        const cleanSide = Math.abs(sideNorm) < 0.08 ? 0 : sideNorm * 0.72;
+        let sideSpeed = cleanSide * 2.1;
+
+        // Only apply mild contest scatter if the shooter held the ball until truly smothered (> 78% contest)
+        if (applyContestPressure && contestPct > 0.78) {
+          const pressure = (contestPct - 0.78) / 0.22;
+          sideSpeed += (Math.random() * 0.64 - 0.32) * pressure;
+          fairRatio += (Math.random() * 0.08 - 0.04) * pressure;
         }
 
-        const forwardSpeed = vzIdeal * tunedRatio;
-        const upSpeed = vyIdeal * Math.max(0.76, Math.min(1.20, 0.86 + (tunedRatio - 0.7) * 0.5));
+        const forwardSpeed = vzIdeal * fairRatio;
+        const upSpeed = vyIdeal * Math.max(0.88, Math.min(1.12, 0.92 + (fairRatio - 0.8) * 0.4));
 
         return {
           vx: fwdX * forwardSpeed + rightX * sideSpeed,
           vy: upSpeed,
-          vz: fwdZ * forwardSpeed + rightZ * sideSpeed
+          vz: fwdZ * forwardSpeed + rightZ * sideSpeed,
+          fairRatio
         };
       }
 
@@ -683,7 +719,6 @@
         if (!roundActive) return;
         ensureAudio();
         canvas.setPointerCapture(e.pointerId);
-        // Allow pre-loading finger drag right as the pass arrives OR during Catch & Shoot!
         if (playStage !== 'CATCH_LIVE' && playStage !== 'PASSING') return;
         isDragging = true;
         const pt = getCanvasPoint(e);
@@ -703,36 +738,35 @@
       function releasePointer() {
         if (!isDragging) return;
         isDragging = false;
+        powerWrapEl.classList.add('hidden');
+        powerWrapEl.classList.remove('flex');
+
         if (!roundActive || playStage !== 'CATCH_LIVE' || swipeSamples.length < 2) {
           if (playStage === 'CATCH_LIVE') {
-            ball.x = userCatchSpot.x;
-            ball.y = userCatchSpot.y;
-            ball.z = userCatchSpot.z;
+            ball.x = userCatchSpot.x; ball.y = userCatchSpot.y; ball.z = userCatchSpot.z;
           }
           return;
         }
 
         const first = swipeSamples[0];
         const last = swipeSamples[swipeSamples.length - 1];
-        const dt = Math.max(0.010, (last.t - first.t) / 1000);
+        const dt = Math.max(0.012, (last.t - first.t) / 1000);
         const h = Math.max(300, canvas.clientHeight);
 
         const totalUpNorm = (dragStart.y - last.y) / h;
+        const totalSideNorm = (last.x - dragStart.x) / h;
         const windowVyUp = ((first.y - last.y) / h) / dt;
-        const windowVx = ((last.x - first.x) / h) / dt;
 
-        if (windowVyUp < 0.36 || totalUpNorm < 0.035) {
+        if (totalUpNorm < 0.035 && windowVyUp < 0.30) {
           ball.y = userCatchSpot.y;
           return;
         }
 
-        const clampedVy = Math.min(3.2, Math.max(0.55, windowVyUp));
-        const clampedVx = Math.max(-2.2, Math.min(2.2, windowVx));
+        const powerRatio = evaluateShotPowerRatio(Math.max(0.04, totalUpNorm), Math.max(0.4, Math.min(3.0, windowVyUp)));
 
-        // Elevate ball to realistic jump-shot high release apex (+0.65m jump elevation!)
         const jumpOrigin = {
           x: userCatchSpot.x,
-          y: userCatchSpot.y + 0.65,
+          y: userCatchSpot.y + 0.58,
           z: userCatchSpot.z
         };
         ball.x = jumpOrigin.x;
@@ -742,11 +776,11 @@
         releaseContestSnapshot = contestPct;
         releaseRhythmSnapshot = catchRhythmTimer;
 
-        const vel = computeLaunchVelocity(clampedVx, clampedVy, jumpOrigin, true);
+        const vel = computeLaunchVelocity(totalSideNorm * 1.4, powerRatio, jumpOrigin, true);
         ball.vx = vel.vx;
         ball.vy = vel.vy;
         ball.vz = vel.vz;
-        ball.spinX = -14.5; // Crisp shooter's backspin
+        ball.spinX = -14.5;
         ball.inFlight = true;
         ball.flightTime = 0;
         ball.touchedRim = false;
@@ -755,7 +789,6 @@
         ball.scored = false;
 
         playStage = 'SHOT_FLIGHT';
-        // Closing defender leaps vertically to try to block/contest your release!
         actors.def2.jumpTimer = 0.52;
       }
 
@@ -763,7 +796,7 @@
       canvas.addEventListener('pointercancel', releasePointer);
 
       // =========================================================================
-      // 4. PLAY DIRECTOR CHOREOGRAPHY + SUB-STEPPED 3D PHYSICS & SHOT BLOCKS
+      // 4. PLAY CHOREOGRAPHY & SUB-STEPPED 3D PHYSICS
       // =========================================================================
       function spawnSwishParticles(wx, wy, wz, clean) {
         const count = clean ? 24 : 12;
@@ -785,13 +818,11 @@
         if (netRipple > 0) netRipple = Math.max(0, netRipple - dt);
         stageTimer += dt;
 
-        // Defender closeout speed scales progressively as your streak heats up!
-        const closeoutMult = Math.min(1.55, 1.0 + streak * 0.08 + totalMakes * 0.025);
+        // Fair closeout speed cap (1.0x -> max 1.28x on hot streaks)
+        const closeoutMult = Math.min(1.28, 1.0 + streak * 0.045 + totalMakes * 0.015);
 
         if (playStage === 'DEVELOPING') {
           const t = Math.min(1, stageTimer / activePlay.dur);
-
-          // PG 2-segment dribble drive
           const pgGoal = t < 0.5
             ? [
                 activePlay.pg[0][0] + (activePlay.pg[1][0] - activePlay.pg[0][0]) * (t * 2),
@@ -802,22 +833,18 @@
                 activePlay.pg[1][1] + (activePlay.pg[2][1] - activePlay.pg[1][1]) * ((t - 0.5) * 2)
               ];
 
-          moveActorToward(actors.pg, pgGoal[0], pgGoal[1], 5.2, dt, 0, RIM_Z);
-          moveActorToward(actors.big, activePlay.big[1][0], activePlay.big[1][1], 4.4, dt, actors.pg.x, actors.pg.z, false, activePlay.bigScreens);
-          moveActorToward(actors.def1, activePlay.def1[1][0], activePlay.def1[1][1], 4.7, dt, actors.pg.x, actors.pg.z);
-          moveActorToward(actors.def2, activePlay.def2[1][0], activePlay.def2[1][1], 4.3, dt, actors.pg.x, actors.pg.z);
+          moveActorToward(actors.pg, pgGoal[0], pgGoal[1], 5.1, dt, 0, RIM_Z);
+          moveActorToward(actors.big, activePlay.big[1][0], activePlay.big[1][1], 4.3, dt, actors.pg.x, actors.pg.z, false, activePlay.bigScreens);
+          moveActorToward(actors.def1, activePlay.def1[1][0], activePlay.def1[1][1], 4.5, dt, actors.pg.x, actors.pg.z);
+          moveActorToward(actors.def2, activePlay.def2[1][0], activePlay.def2[1][1], 4.2, dt, actors.pg.x, actors.pg.z);
 
-          // Smooth off-ball user cut around screens / into shooting pocket!
-          const cutRaw = Math.max(0, Math.min(1, (t - 0.16) / 0.84));
+          const cutRaw = Math.max(0, Math.min(1, (t - 0.14) / 0.86));
           const cutSmooth = cutRaw * cutRaw * (3 - 2 * cutRaw);
           userPos.x = activePlay.user[0][0] + (userCatchSpot.x - activePlay.user[0][0]) * cutSmooth;
           userPos.z = activePlay.user[0][1] + (userCatchSpot.z - activePlay.user[0][1]) * cutSmooth;
 
-          // Live basketball bounce in PG's dribbling hand!
-          const rightX = Math.cos(actors.pg.yaw);
-          const rightZ = -Math.sin(actors.pg.yaw);
-          const fwdX = Math.sin(actors.pg.yaw);
-          const fwdZ = Math.cos(actors.pg.yaw);
+          const rightX = Math.cos(actors.pg.yaw), rightZ = -Math.sin(actors.pg.yaw);
+          const fwdX = Math.sin(actors.pg.yaw), fwdZ = Math.cos(actors.pg.yaw);
           const dribbleCycle = stageTimer * 13.0;
           const bounce = Math.abs(Math.sin(dribbleCycle));
           ball.x = actors.pg.x + rightX * 0.30 + fwdX * 0.24;
@@ -828,11 +855,11 @@
           const halfIdx = Math.floor(dribbleCycle / Math.PI);
           if (halfIdx !== lastDribbleHalfCycle) {
             lastDribbleHalfCycle = halfIdx;
-            playDribbleBounce(0.10);
+            playDribbleBounce(0.09);
             if (halfIdx % 3 === 1) playSneakerSqueak();
           }
 
-          stageStatusEl.textContent = 'PLAY DEVELOPING • CUTTING TO YOUR SPOT...';
+          stageStatusEl.textContent = 'PLAY DEVELOPING • KEEP YOUR EYES ON THE RIM...';
           contestPctEl.textContent = 'CUTTING';
           contestPctEl.style.color = 'var(--muted-foreground)';
           contestFillEl.style.width = '0%';
@@ -844,23 +871,23 @@
             playSneakerSqueak();
           }
         } else if (playStage === 'PASSING') {
-          const passDur = 0.38;
+          const passDur = 0.36;
           const t = Math.min(1, stageTimer / passDur);
           userPos.x = userCatchSpot.x;
           userPos.z = userCatchSpot.z;
 
           moveActorToward(actors.pg, activePlay.pg[2][0], activePlay.pg[2][1], 1.5, dt, userCatchSpot.x, userCatchSpot.z);
-          moveActorToward(actors.big, activePlay.big[2][0], activePlay.big[2][1], 3.8, dt, 0, RIM_Z);
-          moveActorToward(actors.def1, activePlay.def1[1][0], activePlay.def1[1][1], 2.5, dt, actors.pg.x, actors.pg.z);
-          // Defender X2 spots the pass & begins closing out!
-          moveActorToward(actors.def2, def2CloseoutGoal.x, def2CloseoutGoal.z, 3.6 * closeoutMult, dt, userCatchSpot.x, userCatchSpot.z, true);
+          moveActorToward(actors.big, activePlay.big[2][0], activePlay.big[2][1], 3.5, dt, 0, RIM_Z);
+          moveActorToward(actors.def1, activePlay.def1[1][0], activePlay.def1[1][1], 2.4, dt, actors.pg.x, actors.pg.z);
+          // Fair reaction delay: defender is just starting to rotate out of the paint
+          moveActorToward(actors.def2, def2CloseoutGoal.x, def2CloseoutGoal.z, 1.8 * closeoutMult, dt, userCatchSpot.x, userCatchSpot.z, false);
 
           ball.x = passStartPos.x + (userCatchSpot.x - passStartPos.x) * t;
           ball.z = passStartPos.z + (userCatchSpot.z - passStartPos.z) * t;
           ball.y = passStartPos.y + (userCatchSpot.y - passStartPos.y) * t + Math.sin(t * Math.PI) * 0.25;
           ball.angleX -= dt * 15;
 
-          stageStatusEl.textContent = 'PASS INCOMING! GET READY TO FLICK!';
+          stageStatusEl.textContent = 'PASS INCOMING! DRAG UP TOWARD THE HOOP!';
           contestPctEl.textContent = 'CATCHING';
           contestPctEl.style.color = '#fbbf24';
 
@@ -868,9 +895,7 @@
             playStage = 'CATCH_LIVE';
             stageTimer = 0;
             catchRhythmTimer = 0;
-            ball.x = userCatchSpot.x;
-            ball.y = userCatchSpot.y;
-            ball.z = userCatchSpot.z;
+            ball.x = userCatchSpot.x; ball.y = userCatchSpot.y; ball.z = userCatchSpot.z;
             playCatchPop();
             showCallout('CATCH & SHOOT!', '#34d399');
           }
@@ -879,19 +904,39 @@
           userPos.x = userCatchSpot.x;
           userPos.z = userCatchSpot.z;
 
-          // Defender sprints out with high hand to contest!
-          moveActorToward(actors.def2, def2CloseoutGoal.x, def2CloseoutGoal.z, 4.15 * closeoutMult, dt, userCatchSpot.x, userCatchSpot.z, true);
-          moveActorToward(actors.big, activePlay.big[2][0], activePlay.big[2][1], 2.8, dt, 0, RIM_Z);
+          // Fair closeout pace (~2.8 m/s) gives you ~2.0 full seconds of clean open/semi-open shooting!
+          moveActorToward(actors.def2, def2CloseoutGoal.x, def2CloseoutGoal.z, 2.8 * closeoutMult, dt, userCatchSpot.x, userCatchSpot.z, true);
+          moveActorToward(actors.big, activePlay.big[2][0], activePlay.big[2][1], 2.4, dt, 0, RIM_Z);
 
-          // Compute live defensive contest % from real 3D distance
           const dDef = Math.hypot(actors.def2.x - userCatchSpot.x, actors.def2.z - userCatchSpot.z);
-          contestPct = Math.max(0, Math.min(1, (2.85 - dDef) / (2.85 - 1.00)));
+          contestPct = Math.max(0, Math.min(1, (2.65 - dDef) / (2.65 - 1.22)));
 
-          // Visual jump-shot gather elevation while dragging finger upward!
           let gatherLift = 0;
           if (isDragging) {
-            const upPx = Math.max(0, dragStart.y - dragCurrent.y);
-            gatherLift = Math.min(0.55, (upPx / Math.max(300, canvas.clientHeight)) * 1.45);
+            const h = Math.max(300, canvas.clientHeight);
+            const upNorm = Math.max(0, (dragStart.y - dragCurrent.y) / h);
+            gatherLift = Math.min(0.52, upNorm * 1.6);
+
+            // Live Visual Power Meter Feedback!
+            powerWrapEl.classList.remove('hidden');
+            powerWrapEl.classList.add('flex');
+            const estPower = upNorm / 0.24; // 1.0 = middle of green sweet-spot band (~59% bar height)
+            const barPct = Math.max(6, Math.min(100, estPower * 59));
+            powerFillEl.style.height = `${barPct}%`;
+
+            if (estPower >= 0.76 && estPower <= 1.24) {
+              powerFillEl.style.background = '#10b981';
+              powerZoneEl.textContent = 'GREEN!';
+              powerZoneEl.style.color = '#34d399';
+            } else if (estPower < 0.76) {
+              powerFillEl.style.background = '#fbbf24';
+              powerZoneEl.textContent = 'SHORT';
+              powerZoneEl.style.color = '#fbbf24';
+            } else {
+              powerFillEl.style.background = '#f97316';
+              powerZoneEl.textContent = 'BANK/LONG';
+              powerZoneEl.style.color = '#fb923c';
+            }
           }
           ball.x = userCatchSpot.x;
           ball.y = userCatchSpot.y + gatherLift;
@@ -899,37 +944,34 @@
 
           const pctInt = Math.round(contestPct * 100);
           contestFillEl.style.width = `${pctInt}%`;
-          if (pctInt < 22) {
-            stageStatusEl.textContent = 'WIDE OPEN • SHOOT IN RHYTHM!';
+          if (pctInt < 25) {
+            stageStatusEl.textContent = 'WIDE OPEN • FLICK UP INTO THE GREEN ZONE!';
             contestPctEl.textContent = `${pctInt}% OPEN`;
             contestPctEl.style.color = '#34d399';
             contestFillEl.style.background = '#10b981';
-          } else if (pctInt < 58) {
-            stageStatusEl.textContent = 'DEFENDER CLOSING OUT • RELEASE NOW!';
+          } else if (pctInt < 68) {
+            stageStatusEl.textContent = 'DEFENDER CLOSING • GOOD SHOOTING WINDOW!';
             contestPctEl.textContent = `${pctInt}% CLOSING`;
             contestPctEl.style.color = '#fbbf24';
             contestFillEl.style.background = '#f59e0b';
           } else {
-            stageStatusEl.textContent = 'HAND IN YOUR FACE! HEAVILY CONTESTED!';
-            contestPctEl.textContent = `${pctInt}% SMOTHERED`;
+            stageStatusEl.textContent = 'TIGHT CONTEST • RELEASE QUICKLY!';
+            contestPctEl.textContent = `${pctInt}% CONTEST`;
             contestPctEl.style.color = '#f87171';
             contestFillEl.style.background = '#ef4444';
           }
         } else if (playStage === 'SHOT_FLIGHT') {
-          moveActorToward(actors.def2, def2CloseoutGoal.x, def2CloseoutGoal.z, 3.2, dt, userCatchSpot.x, userCatchSpot.z, true);
-          moveActorToward(actors.big, activePlay.big[2][0], activePlay.big[2][1], 2.2, dt, 0, RIM_Z);
+          moveActorToward(actors.def2, def2CloseoutGoal.x, def2CloseoutGoal.z, 2.5, dt, userCatchSpot.x, userCatchSpot.z, true);
+          moveActorToward(actors.big, activePlay.big[2][0], activePlay.big[2][1], 2.0, dt, 0, RIM_Z);
           stepBallFlightPhysics(dt);
         } else if (playStage === 'POST_SHOT') {
           if (ball.inFlight) stepBallFlightPhysics(dt);
           postShotTimer -= dt;
-          if (postShotTimer <= 0 && roundActive) {
-            startNextPlay(false);
-          }
+          if (postShotTimer <= 0 && roundActive) startNextPlay(false);
         }
 
-        // Smooth camera tracking
-        updateDesiredCamera();
-        const camLerp = 1 - Math.exp(-dt * 6.8);
+        updateHoopLockedCamera();
+        const camLerp = 1 - Math.exp(-dt * 7.5);
         cam.x += (cam.targetX - cam.x) * camLerp;
         cam.y += (cam.targetY - cam.y) * camLerp;
         cam.z += (cam.targetZ - cam.z) * camLerp;
@@ -939,7 +981,6 @@
         cam.yaw += yawDiff * camLerp;
         cam.pitch += (cam.targetPitch - cam.pitch) * camLerp;
 
-        // Update swish sparks
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.life -= dt;
@@ -962,33 +1003,29 @@
           ball.z += ball.vz * subDt;
           ball.angleX += ball.spinX * subDt;
 
-          // A. Physical Shot-Block Check against Closing Defender's Jumping Outstretched Hand!
-          if (!ball.blocked && ball.flightTime < 0.32 && actors.def2.handsUp > 0.6) {
+          // Fair Shot-Block Rule: ONLY possible if you held the ball > 2.3s until 92%+ smothered AND hit raised hand
+          if (!ball.blocked && ball.flightTime < 0.28 && releaseContestSnapshot > 0.92) {
             const handX = actors.def2.x;
             const handY = 2.02 + actors.def2.jumpY;
             const handZ = actors.def2.z;
-            const dHand = Math.hypot(ball.x - handX, ball.y - handY, ball.z - handZ);
-            // Only blocks if defender truly smothered the release (>82% contest & ball hits raised hand cylinder)
-            if (releaseContestSnapshot > 0.82 && dHand < BALL_RADIUS + 0.16 && ball.vy > 0) {
+            if (Math.hypot(ball.x - handX, ball.y - handY, ball.z - handZ) < BALL_RADIUS + 0.14 && ball.vy > 0) {
               ball.blocked = true;
-              ball.vz = -Math.abs(ball.vz) * 0.45;
-              ball.vy = -1.8;
-              ball.vx += (Math.random() - 0.5) * 2.5;
-              playBoardThud(1.1);
-              showCallout('BLOCKED! SHOOT BEFORE CLOSEOUT!', '#ef4444');
+              ball.vz = -Math.abs(ball.vz) * 0.4;
+              ball.vy = -1.5;
+              playBoardThud(1.0);
+              showCallout('TIPPED BY DEFENDER! SHOOT SOONER!', '#ef4444');
             }
           }
 
-          // B. Hardwood Floor Bounce
           if (ball.y < BALL_RADIUS) {
             ball.y = BALL_RADIUS;
-            if (ball.vy < -0.5) playDribbleBounce(Math.min(0.22, Math.abs(ball.vy) * 0.03));
+            if (ball.vy < -0.5) playDribbleBounce(Math.min(0.20, Math.abs(ball.vy) * 0.03));
             if (ball.vy < 0) ball.vy = -ball.vy * 0.68;
             ball.vx *= 0.92;
             ball.vz *= 0.92;
           }
 
-          // C. Backboard Glass Collision (z = 0)
+          // Backboard Collision
           const boardHalfW = 0.90;
           const boardMinY = RIM_HEIGHT - 0.14;
           const boardMaxY = RIM_HEIGHT + 0.91;
@@ -1001,16 +1038,16 @@
           ) {
             ball.z = -BALL_RADIUS;
             const impact = Math.abs(ball.vz);
-            ball.vz = -ball.vz * 0.52;
+            ball.vz = -ball.vz * 0.50;
             if (ball.spinX < 0) {
-              ball.vy -= 0.65;
+              ball.vy -= 0.68; // Soft shooter's touch guides bank shots kindly toward the rim!
               ball.spinX *= 0.5;
             }
             if (!ball.touchedBoard) playBoardThud(impact / 5);
             ball.touchedBoard = true;
           }
 
-          // D. 16-Segment 3D Rim Torus Collision
+          // 16-Segment 3D Rim Torus Collision (with soft 0.56 restitution so "shooter's roll" rattles IN!)
           const minDist = BALL_RADIUS + RIM_TUBE_RADIUS;
           for (let i = 0; i < RIM_SEGMENTS; i++) {
             const ang = (i / RIM_SEGMENTS) * Math.PI * 2;
@@ -1018,49 +1055,41 @@
             const py = RIM_HEIGHT;
             const pz = RIM_Z + Math.sin(ang) * RIM_RADIUS;
 
-            const dx = ball.x - px;
-            const dy = ball.y - py;
-            const dz = ball.z - pz;
+            const dx = ball.x - px, dy = ball.y - py, dz = ball.z - pz;
             const dist = Math.hypot(dx, dy, dz);
 
             if (dist < minDist && dist > 0.0001) {
               const nx = dx / dist, ny = dy / dist, nz = dz / dist;
               const overlap = minDist - dist;
-              ball.x += nx * overlap;
-              ball.y += ny * overlap;
-              ball.z += nz * overlap;
+              ball.x += nx * overlap; ball.y += ny * overlap; ball.z += nz * overlap;
 
               const vn = ball.vx * nx + ball.vy * ny + ball.vz * nz;
               if (vn < 0) {
-                const j = -(1 + 0.62) * vn;
-                ball.vx += j * nx;
-                ball.vy += j * ny;
-                ball.vz += j * nz;
+                const j = -(1 + 0.56) * vn;
+                ball.vx += j * nx; ball.vy += j * ny; ball.vz += j * nz;
                 if (!ball.touchedRim || Math.abs(vn) > 1.6) playRimClang(Math.abs(vn) / 5);
               }
               ball.touchedRim = true;
             }
           }
 
-          // E. Downward Net Score Sensor
+          // Downward Net Plane Score Sensor
           const scorePlaneY = RIM_HEIGHT - 0.08;
           if (!ball.scored && ball.prevY >= scorePlaneY && ball.y < scorePlaneY && ball.vy < 0) {
-            const radialOffset = Math.hypot(ball.x, ball.z - RIM_Z);
-            if (radialOffset < RIM_RADIUS * 0.78) {
+            if (Math.hypot(ball.x, ball.z - RIM_Z) < RIM_RADIUS * 0.82) {
               ball.scored = true;
-              ball.vx *= 0.32;
-              ball.vz *= 0.32;
+              ball.vx *= 0.30;
+              ball.vz *= 0.30;
               onBasketScored(0, scorePlaneY, RIM_Z);
             }
           }
         }
 
-        // Transition to next play after shot resolves
         if (playStage === 'SHOT_FLIGHT') {
-          const settled = (ball.scored && ball.flightTime > 0.95) ||
-                          (ball.blocked && ball.flightTime > 0.85) ||
-                          (ball.y <= BALL_RADIUS + 0.05 && ball.flightTime > 1.45) ||
-                          ball.flightTime > 3.1;
+          const settled = (ball.scored && ball.flightTime > 0.90) ||
+                          (ball.blocked && ball.flightTime > 0.80) ||
+                          (ball.y <= BALL_RADIUS + 0.05 && ball.flightTime > 1.40) ||
+                          ball.flightTime > 3.0;
           if (settled) {
             if (!ball.scored && roundActive) {
               if (!ball.blocked && streak >= 2) showCallout('RIMMED OUT • STREAK RESET', '#f87171');
@@ -1068,7 +1097,7 @@
               updateHud();
             }
             playStage = 'POST_SHOT';
-            postShotTimer = ball.scored ? 0.55 : 0.40;
+            postShotTimer = ball.scored ? 0.50 : 0.35;
           }
         }
       }
@@ -1076,12 +1105,11 @@
       function onBasketScored(wx, wy, wz) {
         if (!roundActive) return;
         const isCleanSwish = !ball.touchedRim && !ball.touchedBoard;
-        const isQuickRhythm = releaseRhythmSnapshot <= 0.95;
+        const isQuickRhythm = releaseRhythmSnapshot <= 1.25; // Fair 1.25s rhythm window!
 
         streak++;
         totalMakes++;
         if (isCleanSwish) totalSwishes++;
-        if (isQuickRhythm) totalRhythmMakes++;
 
         const mult = Math.min(6, 1 + Math.floor(streak / 2) + (isQuickRhythm ? 1 : 0));
         const basePts = isCleanSwish ? 3 : 2;
@@ -1097,41 +1125,36 @@
         playSwishSound(isCleanSwish);
         spawnSwishParticles(wx, wy, wz, isCleanSwish);
 
-        const rhythmLabel = isQuickRhythm ? ' • RHYTHM!' : '';
-        const toughLabel = releaseContestSnapshot > 0.55 ? ' (CONTESTED!)' : '';
+        if (isCleanSwish) timeLeft += 2.5;
 
-        if (isCleanSwish) {
-          timeLeft += 2.5;
-          showCallout(`SPLASH! +${pts}${rhythmLabel} (+2.5s)`, '#10b981');
+        if (!tookLeadAnnounced && score > AWAY_SCORE) {
+          tookLeadAnnounced = true;
+          showCallout(`🏆 YOU TOOK THE LEAD! (${score}-${AWAY_SCORE})`, '#34d399');
+        } else if (isCleanSwish) {
+          showCallout(`SPLASH! +${pts}${isQuickRhythm ? ' • RHYTHM!' : ''} (+2.5s)`, '#10b981');
         } else if (ball.touchedBoard) {
-          showCallout(`OFF THE GLASS! +${pts}${toughLabel}`, '#38bdf8');
+          showCallout(`BANK IS OPEN! +${pts}`, '#38bdf8');
         } else {
-          showCallout(`SHOOTER'S ROLL! +${pts}${rhythmLabel}`, '#f59e0b');
+          showCallout(`SHOOTER'S ROLL! +${pts}`, '#f59e0b');
         }
 
         updateHud();
       }
 
       // =========================================================================
-      // 5. 3D ARENA, ARTICULATED PLAYERS & TACTICAL PLAYBOOK RADAR RENDERER
+      // 5. 3D ARENA RENDERER WITH HIGH-CONTRAST ILLUMINATED BACKBOARD & HOOP
       // =========================================================================
       function project3D(wx, wy, wz, width, height) {
-        const dx = wx - cam.x;
-        const dy = wy - cam.y;
-        const dz = wz - cam.z;
-
-        const cosY = Math.cos(-cam.yaw);
-        const sinY = Math.sin(-cam.yaw);
+        const dx = wx - cam.x, dy = wy - cam.y, dz = wz - cam.z;
+        const cosY = Math.cos(-cam.yaw), sinY = Math.sin(-cam.yaw);
         const rx = dx * cosY + dz * sinY;
         const rz1 = -dx * sinY + dz * cosY;
 
-        const cosP = Math.cos(-cam.pitch);
-        const sinP = Math.sin(-cam.pitch);
+        const cosP = Math.cos(-cam.pitch), sinP = Math.sin(-cam.pitch);
         const ry = dy * cosP - rz1 * sinP;
         const rz = dy * sinP + rz1 * cosP;
 
         if (rz <= 0.15) return null;
-
         const focal = (height * 0.5) / Math.tan((cam.fovDeg * 0.5 * Math.PI) / 180);
         return {
           sx: width * 0.5 + (rx / rz) * focal,
@@ -1174,46 +1197,38 @@
         const pFeet = project3D(actor.x, 0.01, actor.z, w, h);
         if (pFeet) {
           const sr = Math.max(4, 0.30 * pFeet.scale);
-          ctx2d.fillStyle = 'rgba(0, 0, 0, 0.28)';
+          ctx2d.fillStyle = 'rgba(0, 0, 0, 0.26)';
           ctx2d.beginPath();
           ctx2d.ellipse(pFeet.sx, pFeet.sy, sr, sr * 0.45, 0, 0, Math.PI * 2);
           ctx2d.fill();
         }
 
-        const rightX = Math.cos(actor.yaw);
-        const rightZ = -Math.sin(actor.yaw);
-        const fwdX = Math.sin(actor.yaw);
-        const fwdZ = Math.cos(actor.yaw);
-
+        const rightX = Math.cos(actor.yaw), rightZ = -Math.sin(actor.yaw);
+        const fwdX = Math.sin(actor.yaw), fwdZ = Math.cos(actor.yaw);
         const swing = actor.speed > 0.25 ? Math.sin(actor.stride) * 0.26 : 0;
 
-        // Legs (Sneakers -> Hips)
         const hipL = [actor.x - rightX * 0.13, baseY + 0.88, actor.z - rightZ * 0.13];
         const hipR = [actor.x + rightX * 0.13, baseY + 0.88, actor.z + rightZ * 0.13];
         const footL = [hipL[0] + fwdX * swing, baseY + 0.06, hipL[2] + fwdZ * swing];
         const footR = [hipR[0] - fwdX * swing, baseY + 0.06, hipR[2] - fwdZ * swing];
 
-        drawSegment3D(footL[0], footL[1], footL[2], hipL[0], hipL[1], hipL[2], actor.skinColor, 0.11, w, h);
-        drawSegment3D(footR[0], footR[1], footR[2], hipR[0], hipR[1], hipR[2], actor.skinColor, 0.11, w, h);
+        drawSegment3D(footL[0], footL[1], footL[2], hipL[0], hipL[1], hipL[2], actor.skinColor, 0.105, w, h);
+        drawSegment3D(footR[0], footR[1], footR[2], hipR[0], hipR[1], hipR[2], actor.skinColor, 0.105, w, h);
 
-        // Shorts & Jersey Torso
         drawSegment3D(actor.x, baseY + 0.78, actor.z, actor.x, baseY + 1.00, actor.z,
-          actor.team === 'home' ? '#1e3a8a' : '#991b1b', 0.34, w, h);
-        drawSegment3D(actor.x, baseY + 1.00, actor.z, actor.x, baseY + 1.50, actor.z,
-          actor.jerseyColor, 0.36, w, h);
+          actor.team === 'home' ? '#1e3a8a' : '#991b1b', 0.32, w, h);
+        drawSegment3D(actor.x, baseY + 1.00, actor.z, actor.x, baseY + 1.48, actor.z,
+          actor.jerseyColor, 0.34, w, h);
 
-        // Arms (Running, Setting Screen, or High Defensive Closeout Contest!)
-        const shL = [actor.x - rightX * 0.25, baseY + 1.44, actor.z - rightZ * 0.25];
-        const shR = [actor.x + rightX * 0.25, baseY + 1.44, actor.z + rightZ * 0.25];
+        const shL = [actor.x - rightX * 0.24, baseY + 1.42, actor.z - rightZ * 0.24];
+        const shR = [actor.x + rightX * 0.24, baseY + 1.42, actor.z + rightZ * 0.24];
 
         let handL, handR;
         if (actor.handsUp > 0.3) {
-          // Outstretched shot-contest hands!
-          const lift = 0.58 * actor.handsUp;
-          handR = [shR[0] + fwdX * 0.22, shR[1] + lift, shR[2] + fwdZ * 0.22];
-          handL = [shL[0] + fwdX * 0.15, shL[1] + lift * 0.82, shL[2] + fwdZ * 0.15];
+          const lift = 0.54 * actor.handsUp;
+          handR = [shR[0] + fwdX * 0.20, shR[1] + lift, shR[2] + fwdZ * 0.20];
+          handL = [shL[0] + fwdX * 0.14, shL[1] + lift * 0.8, shL[2] + fwdZ * 0.14];
         } else if (actor.screenStance > 0.3) {
-          // Sturdy crossed-chest screen stance
           handL = [actor.x - rightX * 0.08 + fwdX * 0.18, baseY + 1.18, actor.z - rightZ * 0.08 + fwdZ * 0.18];
           handR = [actor.x + rightX * 0.08 + fwdX * 0.18, baseY + 1.18, actor.z + rightZ * 0.08 + fwdZ * 0.18];
         } else {
@@ -1221,32 +1236,29 @@
           handR = [shR[0] + fwdX * swing * 0.8 + fwdX * 0.16, baseY + 0.98, shR[2] + fwdZ * swing * 0.8 + fwdZ * 0.16];
         }
 
-        drawSegment3D(shL[0], shL[1], shL[2], handL[0], handL[1], handL[2], actor.skinColor, 0.095, w, h);
-        drawSegment3D(shR[0], shR[1], shR[2], handR[0], handR[1], handR[2], actor.skinColor, 0.095, w, h);
+        drawSegment3D(shL[0], shL[1], shL[2], handL[0], handL[1], handL[2], actor.skinColor, 0.09, w, h);
+        drawSegment3D(shR[0], shR[1], shR[2], handR[0], handR[1], handR[2], actor.skinColor, 0.09, w, h);
 
-        // Head + Headband
-        const pHead = project3D(actor.x, baseY + 1.72, actor.z, w, h);
+        const pHead = project3D(actor.x, baseY + 1.70, actor.z, w, h);
         if (pHead) {
-          const hr = Math.max(3, 0.13 * pHead.scale);
+          const hr = Math.max(3, 0.125 * pHead.scale);
           ctx2d.fillStyle = actor.skinColor;
           ctx2d.beginPath();
           ctx2d.arc(pHead.sx, pHead.sy, hr, 0, Math.PI * 2);
           ctx2d.fill();
 
-          // Team Headband
           ctx2d.strokeStyle = actor.team === 'home' ? '#fbbf24' : '#f8fafc';
-          ctx2d.lineWidth = Math.max(1.5, hr * 0.32);
+          ctx2d.lineWidth = Math.max(1.5, hr * 0.30);
           ctx2d.beginPath();
-          ctx2d.moveTo(pHead.sx - hr * 0.92, pHead.sy - hr * 0.25);
-          ctx2d.lineTo(pHead.sx + hr * 0.92, pHead.sy - hr * 0.25);
+          ctx2d.moveTo(pHead.sx - hr * 0.9, pHead.sy - hr * 0.25);
+          ctx2d.lineTo(pHead.sx + hr * 0.9, pHead.sy - hr * 0.25);
           ctx2d.stroke();
         }
 
-        // Jersey Number & Role Badge
-        const pChest = project3D(actor.x, baseY + 1.26, actor.z, w, h);
-        if (pChest && pChest.scale > 25) {
+        const pChest = project3D(actor.x, baseY + 1.25, actor.z, w, h);
+        if (pChest && pChest.scale > 24) {
           ctx2d.fillStyle = '#ffffff';
-          ctx2d.font = `800 ${Math.max(10, Math.min(18, Math.round(0.14 * pChest.scale)))}px ui-sans-serif, system-ui, sans-serif`;
+          ctx2d.font = `800 ${Math.max(10, Math.min(17, Math.round(0.135 * pChest.scale)))}px ui-sans-serif, system-ui, sans-serif`;
           ctx2d.textAlign = 'center';
           ctx2d.textBaseline = 'middle';
           ctx2d.fillText(actor.jerseyNum, pChest.sx, pChest.sy);
@@ -1298,19 +1310,14 @@
       }
 
       function drawTacticalRadar() {
-        const rw = radarCanvas.width;
-        const rh = radarCanvas.height;
+        const rw = radarCanvas.width, rh = radarCanvas.height;
         radarCtx.clearRect(0, 0, rw, rh);
-
-        // Mini hardwood court background
         radarCtx.fillStyle = '#1e293b';
         radarCtx.fillRect(0, 0, rw, rh);
 
-        // Coordinate mapper: x in [-6.5, 6.5] -> [6, rw-6], z in [0.5, -10] -> [8, rh-6]
         const mapX = (wx) => rw * 0.5 + (wx / 6.8) * (rw * 0.44);
-        const mapZ = (wz) => 10 + ((-wz) / 10.2) * (rh - 16);
+        const mapZ = (wz) => 8 + ((-wz) / 10.2) * (rh - 14);
 
-        // Mini 3pt arc & key
         radarCtx.strokeStyle = 'rgba(255,255,255,0.28)';
         radarCtx.lineWidth = 1;
         radarCtx.strokeRect(mapX(-2.2), mapZ(0), mapX(2.2) - mapX(-2.2), mapZ(-5.0) - mapZ(0));
@@ -1319,54 +1326,35 @@
         radarCtx.arc(mapX(0), mapZ(RIM_Z), (6.4 / 6.8) * (rw * 0.44), 0.15 * Math.PI, 0.85 * Math.PI);
         radarCtx.stroke();
 
-        // Hoop ring
         radarCtx.strokeStyle = '#f97316';
         radarCtx.lineWidth = 1.6;
         radarCtx.beginPath();
-        radarCtx.arc(mapX(0), mapZ(RIM_Z), 3, 0, Math.PI * 2);
+        radarCtx.arc(mapX(0), mapZ(RIM_Z), 2.8, 0, Math.PI * 2);
         radarCtx.stroke();
 
-        // User Target Catch Ring (pulsing gold spot!)
-        const pulse = 3.8 + Math.sin(performance.now() * 0.008) * 1.2;
-        radarCtx.strokeStyle = '#34d399';
-        radarCtx.lineWidth = 1.3;
-        radarCtx.beginPath();
-        radarCtx.arc(mapX(userCatchSpot.x), mapZ(userCatchSpot.z), pulse, 0, Math.PI * 2);
-        radarCtx.stroke();
-
-        // Defenders (Red X/Dots)
         [actors.def1, actors.def2].forEach((d) => {
           radarCtx.fillStyle = '#ef4444';
           radarCtx.beginPath();
-          radarCtx.arc(mapX(d.x), mapZ(d.z), 3, 0, Math.PI * 2);
+          radarCtx.arc(mapX(d.x), mapZ(d.z), 2.6, 0, Math.PI * 2);
           radarCtx.fill();
         });
 
-        // Teammates (Blue Dots)
         [actors.pg, actors.big].forEach((tm) => {
           radarCtx.fillStyle = '#3b82f6';
           radarCtx.beginPath();
-          radarCtx.arc(mapX(tm.x), mapZ(tm.z), 3, 0, Math.PI * 2);
+          radarCtx.arc(mapX(tm.x), mapZ(tm.z), 2.6, 0, Math.PI * 2);
           radarCtx.fill();
         });
 
-        // YOU (Bright Green Shooter Dot)
         radarCtx.fillStyle = '#10b981';
         radarCtx.beginPath();
-        radarCtx.arc(mapX(userPos.x), mapZ(userPos.z), 3.6, 0, Math.PI * 2);
-        radarCtx.fill();
-
-        // Live Ball (Orange Dot)
-        radarCtx.fillStyle = '#fb923c';
-        radarCtx.beginPath();
-        radarCtx.arc(mapX(ball.x), mapZ(ball.z), 2.2, 0, Math.PI * 2);
+        radarCtx.arc(mapX(userPos.x), mapZ(userPos.z), 3.2, 0, Math.PI * 2);
         radarCtx.fill();
       }
 
       function renderScene() {
         const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const w = canvas.clientWidth;
-        const h = canvas.clientHeight;
+        const w = canvas.clientWidth, h = canvas.clientHeight;
         if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
           canvas.width = Math.round(w * dpr);
           canvas.height = Math.round(h * dpr);
@@ -1375,81 +1363,73 @@
 
         const isLight = document.documentElement.classList.contains('light');
 
-        // Realistic Arena Bowl & Stadium Spotlights Backdrop
+        // Arena Backdrop
         const sky = ctx2d.createLinearGradient(0, 0, 0, h * 0.62);
         if (isLight) {
           sky.addColorStop(0, '#cbd5e1');
           sky.addColorStop(1, '#e2e8f0');
         } else {
-          sky.addColorStop(0, '#060911');
-          sky.addColorStop(0.65, '#101829');
-          sky.addColorStop(1, '#1a253d');
+          sky.addColorStop(0, '#070b14');
+          sky.addColorStop(0.65, '#111a2e');
+          sky.addColorStop(1, '#1b2845');
         }
         ctx2d.fillStyle = sky;
         ctx2d.fillRect(0, 0, w, h);
 
-        // Arena Overhead Stadium Lights Glow
-        if (!isLight) {
-          [0.2, 0.5, 0.8].forEach((lx) => {
-            const lg = ctx2d.createRadialGradient(w * lx, h * 0.08, 2, w * lx, h * 0.08, w * 0.22);
-            lg.addColorStop(0, 'rgba(255, 248, 225, 0.16)');
-            lg.addColorStop(1, 'rgba(255, 248, 225, 0)');
-            ctx2d.fillStyle = lg;
-            ctx2d.fillRect(0, 0, w, h * 0.45);
-          });
+        // Spotlight Halo directly behind the Backboard & Hoop so the Basket POPS visually!
+        const hoopScreen = project3D(0, RIM_HEIGHT + 0.25, RIM_Z, w, h);
+        if (hoopScreen) {
+          const halo = ctx2d.createRadialGradient(
+            hoopScreen.sx, hoopScreen.sy, 8,
+            hoopScreen.sx, hoopScreen.sy, Math.max(95, 1.85 * hoopScreen.scale)
+          );
+          halo.addColorStop(0, isLight ? 'rgba(255, 255, 255, 0.55)' : 'rgba(56, 189, 248, 0.22)');
+          halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx2d.fillStyle = halo;
+          ctx2d.fillRect(0, 0, w, h);
         }
 
-        // Outer Court Apron
+        // Court Apron & Hardwood
         drawPolygon3D(
           [[-9.2, -0.01, 1.4], [9.2, -0.01, 1.4], [9.2, -0.01, -12.5], [-9.2, -0.01, -12.5]],
-          isLight ? '#1e3a8a' : '#172554',
-          null, 0, w, h
+          isLight ? '#1e3a8a' : '#172554', null, 0, w, h
         );
-
-        // Regulation Maple Hardwood Floor + Parquet Alternating Plank Strips
         drawPolygon3D(
           [[-7.6, 0, 0.5], [7.6, 0, 0.5], [7.6, 0, -12.0], [-7.6, 0, -12.0]],
-          isLight ? '#dca268' : '#c6884e',
-          'rgba(255,255,255,0.85)', 2, w, h
+          isLight ? '#dca268' : '#c98a50', 'rgba(255,255,255,0.88)', 2, w, h
         );
 
         for (let strip = -6; strip <= 6; strip += 2) {
-          const sx1 = strip * 1.1;
-          const sx2 = sx1 + 1.1;
+          const sx1 = strip * 1.1, sx2 = sx1 + 1.1;
           drawPolygon3D(
             [[sx1, 0.002, 0.48], [sx2, 0.002, 0.48], [sx2, 0.002, -11.98], [sx1, 0.002, -11.98]],
-            isLight ? 'rgba(180, 118, 58, 0.25)' : 'rgba(140, 84, 34, 0.28)',
-            null, 0, w, h
+            isLight ? 'rgba(180, 118, 58, 0.24)' : 'rgba(140, 84, 34, 0.26)', null, 0, w, h
           );
         }
 
-        // Painted Key ("The Paint")
+        // Painted Key & 3PT Arc
         drawPolygon3D(
           [[-2.4, 0.005, 0.48], [2.4, 0.005, 0.48], [2.4, 0.005, -5.1], [-2.4, 0.005, -5.1]],
-          isLight ? '#2563eb' : '#1d4ed8',
-          'rgba(255,255,255,0.9)', 2, w, h
+          isLight ? '#2563eb' : '#1d4ed8', 'rgba(255,255,255,0.92)', 2, w, h
         );
 
-        // 3-Point Arc
         ctx2d.beginPath();
         let startedArc = false;
         for (let a = -Math.PI * 0.87; a <= -Math.PI * 0.13; a += 0.05) {
-          const ax = Math.cos(a) * 6.45;
-          const az = RIM_Z + Math.sin(a) * 6.45;
-          const pr = project3D(ax, 0.008, az, w, h);
+          const pr = project3D(Math.cos(a) * 6.45, 0.008, RIM_Z + Math.sin(a) * 6.45, w, h);
           if (!pr) continue;
           if (!startedArc) { ctx2d.moveTo(pr.sx, pr.sy); startedArc = true; }
           else ctx2d.lineTo(pr.sx, pr.sy);
         }
-        ctx2d.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx2d.strokeStyle = 'rgba(255,255,255,0.88)';
         ctx2d.lineWidth = 2.2;
         ctx2d.stroke();
 
-        // Glowing Target Shooting Spot Ring on the Hardwood (shows you where your cut ends!)
+        // Catch Spot Floor Ring
         if (playStage === 'DEVELOPING' || playStage === 'PASSING' || playStage === 'CATCH_LIVE') {
           ctx2d.beginPath();
           let startedRing = false;
-          const ringR = 0.55 + Math.sin(performance.now() * 0.007) * 0.06;
+          const ringR = 0.55 + Math.sin(performance.now() * 0.007) * 0.05;
           for (let i = 0; i <= 20; i++) {
             const ang = (i / 20) * Math.PI * 2;
             const pr = project3D(userCatchSpot.x + Math.cos(ang) * ringR, 0.012, userCatchSpot.z + Math.sin(ang) * ringR, w, h);
@@ -1457,32 +1437,31 @@
             if (!startedRing) { ctx2d.moveTo(pr.sx, pr.sy); startedRing = true; }
             else ctx2d.lineTo(pr.sx, pr.sy);
           }
-          ctx2d.strokeStyle = playStage === 'CATCH_LIVE' ? 'rgba(52, 211, 153, 0.88)' : 'rgba(251, 191, 36, 0.78)';
-          ctx2d.lineWidth = 2.5;
+          ctx2d.strokeStyle = playStage === 'CATCH_LIVE' ? 'rgba(52, 211, 153, 0.92)' : 'rgba(251, 191, 36, 0.82)';
+          ctx2d.lineWidth = 2.6;
           ctx2d.stroke();
         }
 
-        // Stanchion & Backboard
-        drawSegment3D(0, 0, 0.45, 0, RIM_HEIGHT + 0.35, 0.45, '#334155', 0.16, w, h);
+        // High-Contrast Illuminated Glass Backboard, Bright White Frame & Red Shooter's Square!
+        drawSegment3D(0, 0, 0.45, 0, RIM_HEIGHT + 0.35, 0.45, '#475569', 0.16, w, h);
         const bMinY = RIM_HEIGHT - 0.14;
-        const bMaxY = RIM_HEIGHT + 0.91;
+        const bMaxY = RIM_HEIGHT + 0.94;
         drawPolygon3D(
-          [[-0.90, bMinY, 0], [0.90, bMinY, 0], [0.90, bMaxY, 0], [-0.90, bMaxY, 0]],
-          isLight ? 'rgba(248, 250, 252, 0.88)' : 'rgba(226, 232, 240, 0.18)',
-          isLight ? '#475569' : '#cbd5e1', 2.5, w, h
+          [[-0.92, bMinY, 0], [0.92, bMinY, 0], [0.92, bMaxY, 0], [-0.92, bMaxY, 0]],
+          isLight ? 'rgba(255, 255, 255, 0.92)' : 'rgba(241, 245, 249, 0.34)',
+          '#ffffff', 3.2, w, h
         );
         drawPolygon3D(
-          [[-0.30, RIM_HEIGHT + 0.02, -0.01], [0.30, RIM_HEIGHT + 0.02, -0.01],
-           [0.30, RIM_HEIGHT + 0.46, -0.01], [-0.30, RIM_HEIGHT + 0.46, -0.01]],
-          null, '#ef4444', 2.2, w, h
+          [[-0.31, RIM_HEIGHT + 0.02, -0.01], [0.31, RIM_HEIGHT + 0.02, -0.01],
+           [0.31, RIM_HEIGHT + 0.47, -0.01], [-0.31, RIM_HEIGHT + 0.47, -0.01]],
+          null, '#ff3b30', 3.0, w, h
         );
 
-        // Helper for Rim & Nylon Net halves
         function drawHoopAndNetHalf(frontHalf) {
           const flare = netRipple > 0 ? 1 + Math.sin(netRipple * 26) * 0.25 : 1;
           const netCords = 14;
-          ctx2d.strokeStyle = isLight ? 'rgba(30, 41, 59, 0.58)' : 'rgba(248, 250, 252, 0.80)';
-          ctx2d.lineWidth = 1.4;
+          ctx2d.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.72)' : 'rgba(255, 255, 255, 0.92)';
+          ctx2d.lineWidth = 1.7;
           for (let i = 0; i < netCords; i++) {
             const a1 = (i / netCords) * Math.PI * 2;
             const a2 = ((i + 1) / netCords) * Math.PI * 2;
@@ -1496,8 +1475,8 @@
             const bz2 = RIM_Z + Math.sin(a2 - 0.22) * RIM_RADIUS * 0.56 * flare;
 
             const pTop = project3D(tx1, RIM_HEIGHT, tz1, w, h);
-            const pBot1 = project3D(bx1, RIM_HEIGHT - 0.40, bz1, w, h);
-            const pBot2 = project3D(bx2, RIM_HEIGHT - 0.40, bz2, w, h);
+            const pBot1 = project3D(bx1, RIM_HEIGHT - 0.42, bz1, w, h);
+            const pBot2 = project3D(bx2, RIM_HEIGHT - 0.42, bz2, w, h);
             if (pTop && pBot1 && pBot2) {
               ctx2d.beginPath();
               ctx2d.moveTo(pTop.sx, pTop.sy); ctx2d.lineTo(pBot1.sx, pBot1.sy);
@@ -1506,7 +1485,8 @@
             }
           }
 
-          ctx2d.strokeStyle = '#f97316';
+          // Bright High-Vis Orange Steel Rim
+          ctx2d.strokeStyle = '#ff6b00';
           ctx2d.lineCap = 'round';
           for (let i = 0; i < 28; i++) {
             const a1 = (i / 28) * Math.PI * 2;
@@ -1516,7 +1496,7 @@
             const p1 = project3D(Math.cos(a1) * RIM_RADIUS, RIM_HEIGHT, RIM_Z + Math.sin(a1) * RIM_RADIUS, w, h);
             const p2 = project3D(Math.cos(a2) * RIM_RADIUS, RIM_HEIGHT, RIM_Z + Math.sin(a2) * RIM_RADIUS, w, h);
             if (p1 && p2) {
-              ctx2d.lineWidth = Math.max(2.5, RIM_TUBE_RADIUS * 2 * p1.scale);
+              ctx2d.lineWidth = Math.max(3.2, RIM_TUBE_RADIUS * 2.2 * p1.scale);
               ctx2d.beginPath();
               ctx2d.moveTo(p1.sx, p1.sy); ctx2d.lineTo(p2.sx, p2.sy);
               ctx2d.stroke();
@@ -1524,7 +1504,6 @@
           }
         }
 
-        // Depth-sort all 3D entities (4 court actors, hoop halves, and basketball) back-to-front!
         const renderQueue = [
           { z: actors.pg.z, draw: () => drawPlayerActor3D(actors.pg, w, h) },
           { z: actors.big.z, draw: () => drawPlayerActor3D(actors.big, w, h) },
@@ -1534,40 +1513,36 @@
           { z: RIM_Z - 0.12, draw: () => drawHoopAndNetHalf(true) },
           { z: ball.z, draw: () => drawBasketball3D(w, h) }
         ];
-
-        // Compute true camera-space depth for accurate occlusion when viewing from wing angles
-        renderQueue.forEach((item) => {
-          item.camDist = Math.hypot(0 - cam.x, item.z - cam.z) + (item.z - cam.z) * 0.5;
-        });
-        // Farther z (closer to 0 baseline from negative z camera) renders first
         renderQueue.sort((a, b) => b.z - a.z);
         renderQueue.forEach((item) => item.draw());
 
-        // Aim Preview Dots when holding ball in Catch & Shoot
+        // Clear Color-Coded Trajectory Guide Arc while Aiming!
         if (isDragging && playStage === 'CATCH_LIVE' && roundActive) {
-          const upPx = dragStart.y - dragCurrent.y;
-          if (upPx > 14) {
-            const normUp = Math.min(3.1, (upPx / Math.max(300, h)) * 3.1);
-            const normSide = ((dragCurrent.x - dragStart.x) / Math.max(300, h)) * 2.3;
-            const jumpOrigin = { x: userCatchSpot.x, y: userCatchSpot.y + 0.65, z: userCatchSpot.z };
-            const previewVel = computeLaunchVelocity(normSide, normUp, jumpOrigin, false);
+          const upNorm = (dragStart.y - dragCurrent.y) / Math.max(300, h);
+          const sideNorm = (dragCurrent.x - dragStart.x) / Math.max(300, h);
+          if (upNorm > 0.03) {
+            const estPower = upNorm / 0.24;
+            const jumpOrigin = { x: userCatchSpot.x, y: userCatchSpot.y + 0.58, z: userCatchSpot.z };
+            const previewVel = computeLaunchVelocity(sideNorm * 1.4, estPower, jumpOrigin, false);
+            const inGreen = estPower >= 0.76 && estPower <= 1.24;
 
-            for (let i = 1; i <= 10; i++) {
-              const t = i * 0.035;
+            for (let i = 1; i <= 14; i++) {
+              const t = i * 0.042;
               const px = jumpOrigin.x + previewVel.vx * t;
               const py = jumpOrigin.y + previewVel.vy * t + 0.5 * GRAVITY * t * t;
               const pz = jumpOrigin.z + previewVel.vz * t;
               const pr = project3D(px, py, pz, w, h);
               if (!pr) continue;
-              ctx2d.fillStyle = `rgba(52, 211, 153, ${1 - i / 12})`;
+              ctx2d.fillStyle = inGreen
+                ? `rgba(52, 211, 153, ${1 - i / 16})`
+                : `rgba(251, 191, 36, ${1 - i / 16})`;
               ctx2d.beginPath();
-              ctx2d.arc(pr.sx, pr.sy, Math.max(2, 4.8 - i * 0.25), 0, Math.PI * 2);
+              ctx2d.arc(pr.sx, pr.sy, Math.max(2.2, 5.2 - i * 0.24), 0, Math.PI * 2);
               ctx2d.fill();
             }
           }
         }
 
-        // Swish Celebration Particles
         for (const pt of particles) {
           const pr = project3D(pt.x, pt.y, pt.z, w, h);
           if (!pr) continue;
@@ -1582,9 +1557,6 @@
 
       window.addEventListener('themechange', renderScene);
 
-      // =========================================================================
-      // 6. MAIN GAME LOOP
-      // =========================================================================
       let lastTime = performance.now();
       function loop(now) {
         const rawDt = (now - lastTime) / 1000;
@@ -1597,10 +1569,19 @@
             timeLeft = 0;
             roundActive = false;
             playBuzzer();
-            document.getElementById('finalScoreText').textContent = `${score} PTS`;
+            const won = score > AWAY_SCORE;
+            const badge = document.getElementById('outcomeBadge');
+            const sub = document.getElementById('outcomeSubtext');
+            badge.textContent = won ? '🏆 VICTORY! CLUTCH 4TH-QTR WIN!' : '⏱️ FINAL BUZZER • TOUGH LOSS';
+            badge.style.color = won ? 'var(--success)' : 'var(--warning)';
+            sub.textContent = won
+              ? `You executed the playbook and beat Away (${score} to ${AWAY_SCORE})!`
+              : `You needed ${AWAY_SCORE + 1 - score} more points to take the lead — run it back!`;
+
+            document.getElementById('finalScoreText').textContent = `${score} - ${AWAY_SCORE}`;
             document.getElementById('finalMakesText').textContent = totalMakes;
             document.getElementById('finalSwishesText').textContent = totalSwishes;
-            document.getElementById('finalRhythmText').textContent = totalRhythmMakes;
+            document.getElementById('finalBestText').textContent = bestScore;
             overlayEl.classList.remove('hidden');
           }
           timerEl.textContent = `${timeLeft.toFixed(1)}s`;

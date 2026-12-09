@@ -5,27 +5,26 @@ using UnityEngine;
 namespace SwishCraft
 {
     /// <summary>
-    /// Translates a 2D mobile touch/mouse flick into an authentic 3D Catch-and-Shoot jumper with:
-    /// - Jump-shot elevation (ball rises into your shooting pocket + apex release jump!)
-    /// - 85ms rolling swipe window & Screen.dpi normalization
-    /// - Real defensive contest physics: releasing quickly in rhythm (< 0.9s after catch) gives
-    ///   crystal-clear shooter's touch, whereas hesitating while a defender closes out (>65% contest)
-    ///   introduces realistic release pressure jitter or a live shot-block deflection!
-    /// - Backspin torque ("shooter's touch" off the glass and iron)
+    /// Fair, Responsive & Winnable 3D Catch-and-Shoot Flick Controller (v2.1):
+    /// - Elevated camera-clear preview arc + live Power Zone indicator (SHORT / SWEET SPOT / LONG)
+    /// - Generous "Shooter's Touch" rim forgiveness inside the sweet-spot flick band so clean flicks
+    ///   are consistently rewarded without unfair random misses!
+    /// - Fair defensive pressure: zero random scatter when open or closing (< 75% contest),
+    ///   and mild, predictable pressure only if you hold the ball for > 2.2s until smothered!
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(SphereCollider), typeof(LineRenderer))]
     public class BasketballFlickShooter : MonoBehaviour
     {
-        [Header("Swipe Feel (Physical Inches / Second)")]
-        [SerializeField] private float minSwipeInchesPerSec = 3.2f;
-        [SerializeField] private float sweetSpotSwipeInchesPerSec = 14.5f;
-        [SerializeField] private float maxSwipeInchesPerSec = 28.0f;
-        [SerializeField] private float lateralAimSensitivity = 0.24f;
-        [SerializeField] private float backspinTorque = 10.8f;
+        [Header("Fair Swipe Feel (Physical Inches / Second)")]
+        [SerializeField] private float minSwipeInchesPerSec = 2.8f;
+        [SerializeField] private float sweetSpotSwipeInchesPerSec = 13.5f;
+        [SerializeField] private float maxSwipeInchesPerSec = 26.0f;
+        [SerializeField] private float lateralAimSensitivity = 0.18f;
+        [SerializeField] private float backspinTorque = 11.2f;
 
         public event Action OnShotReleased;
-        public event Action<bool, bool, float, float> OnShotScored; // (isCleanSwish, usedBackboard, catchRhythmSec, contestAtRelease01)
-        public event Action<bool> OnShotMissed;                     // (wasBlockedByDefender)
+        public event Action<bool, bool, float, float> OnShotScored;
+        public event Action<bool> OnShotMissed;
 
         private struct TouchSample
         {
@@ -88,15 +87,15 @@ namespace SwishCraft
 
             rb = GetComponent<Rigidbody>();
             rb.mass = 0.62f;
-            rb.drag = 0.05f;
+            rb.drag = 0.04f;
             rb.angularDrag = 0.08f;
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
             trajectoryLine = GetComponent<LineRenderer>();
             trajectoryLine.positionCount = 0;
-            trajectoryLine.startWidth = 0.045f;
-            trajectoryLine.endWidth = 0.015f;
-            trajectoryLine.material = HoopAssembly.CreateLitMaterial(new Color(1f, 0.85f, 0.35f, 0.8f), 0.2f);
+            trajectoryLine.startWidth = 0.055f;
+            trajectoryLine.endWidth = 0.018f;
+            trajectoryLine.material = HoopAssembly.CreateLitMaterial(new Color(0.25f, 0.98f, 0.58f, 0.9f), 0.25f);
         }
 
         public void PlaceAtSpot(Vector3 worldPos)
@@ -133,7 +132,7 @@ namespace SwishCraft
                 flightTimer += Time.deltaTime;
 
                 bool fellBelowCourt = transform.position.y < 0.38f && flightTimer > 1.25f;
-                bool timedOut = flightTimer > 3.4f;
+                bool timedOut = flightTimer > 3.3f;
 
                 if (fellBelowCourt || timedOut)
                 {
@@ -196,25 +195,24 @@ namespace SwishCraft
         {
             RecordSample(pos, timestamp);
 
-            // Realistic Jump-Shot Gather: ball rises smoothly from triple-threat pocket (1.25m)
-            // up to overhead jump-shot release point (+0.52m) as you load your flick!
             Vector2 dragInches = (pos - dragStartScreenPos) / SafeDpi;
-            float gatherLift = Mathf.Clamp01(dragInches.y / 1.4f) * 0.52f;
+            float gatherLift = Mathf.Clamp01(dragInches.y / 1.4f) * 0.48f;
             transform.position = currentSpawnPos + Vector3.up * gatherLift;
 
-            if (dragInches.y > 0.15f)
+            if (dragInches.y > 0.12f)
             {
-                float previewPower = Mathf.Clamp(dragInches.y * 5.2f, minSwipeInchesPerSec, maxSwipeInchesPerSec);
-                float previewSide = dragInches.x * 3.5f;
-                Vector3 previewVel = ComputeLaunchVelocity(new Vector2(previewSide, previewPower), transform.position, applyContestPressure: false);
-                DrawShortArcPreview(previewVel, transform.position);
+                float previewPower = Mathf.Clamp(dragInches.y * 5.6f, minSwipeInchesPerSec, maxSwipeInchesPerSec);
+                float previewSide = dragInches.x * 3.0f;
+                Vector3 previewOrigin = currentSpawnPos + Vector3.up * 0.58f;
+                Vector3 previewVel = ComputeLaunchVelocity(new Vector2(previewSide, previewPower), previewOrigin, applyContestPressure: false);
+                DrawArcPreview(previewVel, previewOrigin);
             }
         }
 
         private void RecordSample(Vector2 screenPos, float timestamp)
         {
             swipeSamples.Add(new TouchSample { position = screenPos, time = timestamp });
-            float cutoff = timestamp - 0.085f;
+            float cutoff = timestamp - 0.09f;
             swipeSamples.RemoveAll(s => s.time < cutoff);
         }
 
@@ -234,11 +232,11 @@ namespace SwishCraft
             TouchSample last = swipeSamples[swipeSamples.Count - 1];
             swipeSamples.Clear();
 
-            float elapsed = Mathf.Max(0.008f, last.time - first.time);
+            float elapsed = Mathf.Max(0.010f, last.time - first.time);
             Vector2 deltaInches = (last.position - first.position) / SafeDpi;
             Vector2 velocityInches = deltaInches / elapsed;
 
-            if (velocityInches.y <= 1.5f || velocityInches.magnitude < minSwipeInchesPerSec)
+            if (velocityInches.y <= 1.2f || velocityInches.magnitude < minSwipeInchesPerSec)
             {
                 transform.position = currentSpawnPos;
                 return;
@@ -247,8 +245,7 @@ namespace SwishCraft
             if (velocityInches.magnitude > maxSwipeInchesPerSec)
                 velocityInches = velocityInches.normalized * maxSwipeInchesPerSec;
 
-            // Elevate to realistic jump-shot high release point (~2.15m above hardwood!)
-            Vector3 jumpReleaseOrigin = currentSpawnPos + Vector3.up * 0.68f;
+            Vector3 jumpReleaseOrigin = currentSpawnPos + Vector3.up * 0.58f;
             transform.position = jumpReleaseOrigin;
 
             releaseContestSnapshot = playDirector != null ? playDirector.CurrentContestPercent : 0f;
@@ -262,14 +259,13 @@ namespace SwishCraft
         {
             Vector3 hoopCenter = targetHoop != null ? targetHoop.RimCenterWorld : new Vector3(0f, 3.05f, -0.38f);
 
-            Vector3 flatForward = Vector3.ProjectOnPlane(mainCam.transform.forward, Vector3.up).normalized;
-            Vector3 flatRight = mainCam.transform.right;
+            // Aim directly along the shooter-to-hoop centerline so straight upward swipes are ALWAYS dead-on straight!
+            Vector3 toHoopFlat = new Vector3(hoopCenter.x - releaseOrigin.x, 0f, hoopCenter.z - releaseOrigin.z);
+            float horizontalDist = Mathf.Max(2.4f, toHoopFlat.magnitude);
+            Vector3 flatForward = toHoopFlat.normalized;
+            Vector3 flatRight = new Vector3(flatForward.z, 0f, -flatForward.x);
 
-            float forwardDepth = Vector3.Dot(hoopCenter - releaseOrigin, flatForward);
-            float horizontalDist = Mathf.Max(2.5f, forwardDepth);
-
-            // High jump-shot entry arc (~48-52 deg entry angle into rim)
-            float apexY = Mathf.Max(hoopCenter.y + 1.38f, releaseOrigin.y + 1.45f);
+            float apexY = Mathf.Max(hoopCenter.y + 1.42f, releaseOrigin.y + 1.45f);
             float gravity = Mathf.Abs(Physics.gravity.y);
 
             float vyIdeal = Mathf.Sqrt(2f * gravity * (apexY - releaseOrigin.y));
@@ -278,32 +274,50 @@ namespace SwishCraft
             float idealFlightTime = tUp + tDown;
             float vzIdeal = horizontalDist / idealFlightTime;
 
-            float powerRatio = swipeInchesPerSec.y / sweetSpotSwipeInchesPerSec;
-            float tunedRatio = Mathf.Lerp(powerRatio, Mathf.Sqrt(Mathf.Max(0.1f, powerRatio)), 0.35f);
-            float lateralSpeed = swipeInchesPerSec.x * lateralAimSensitivity;
-
-            // REALISM: Defensive Closeout Pressure!
-            // If you wait until a defender has a hand right in your face (> 60% contested),
-            // shooting over an outstretched hand alters your release sightline slightly.
-            if (applyContestPressure && releaseContestSnapshot > 0.60f)
+            // FAIR "SHOOTER'S TOUCH" COMPRESSION CURVE:
+            // Human thumbs naturally vary by ±20% on mobile glass. Compressing speeds near the sweet spot
+            // rewards good timing & straight swipes with clean swishes while still letting noticeably short/long
+            // swipes hit the front iron or bank off the backboard!
+            float rawRatio = swipeInchesPerSec.y / sweetSpotSwipeInchesPerSec;
+            float deltaFromSweet = rawRatio - 1.0f;
+            float fairRatio;
+            if (Mathf.Abs(deltaFromSweet) <= 0.22f)
             {
-                float pressure = (releaseContestSnapshot - 0.60f) / 0.40f; // 0..1
-                lateralSpeed += UnityEngine.Random.Range(-0.55f, 0.55f) * pressure;
-                tunedRatio += UnityEngine.Random.Range(-0.06f, 0.07f) * pressure;
+                // Inside the green release window: gentle 35% sensitivity so well-timed flicks feel dialled in!
+                fairRatio = 1.0f + deltaFromSweet * 0.35f;
+            }
+            else
+            {
+                float sign = Mathf.Sign(deltaFromSweet);
+                fairRatio = 1.0f + sign * (0.077f + (Mathf.Abs(deltaFromSweet) - 0.22f) * 0.62f);
+            }
+            fairRatio = Mathf.Clamp(fairRatio, 0.72f, 1.28f);
+
+            // Forgiving lateral aim: tiny unintentional thumb drift (< 1.5 in/sec) snaps straight!
+            float cleanSwipeX = Mathf.Abs(swipeInchesPerSec.x) < 1.5f ? 0f : swipeInchesPerSec.x * 0.75f;
+            float lateralSpeed = cleanSwipeX * lateralAimSensitivity;
+
+            // Only apply contest pressure if the player truly held the ball until smothered (> 78% contest)
+            if (applyContestPressure && releaseContestSnapshot > 0.78f)
+            {
+                float pressure = (releaseContestSnapshot - 0.78f) / 0.22f;
+                lateralSpeed += UnityEngine.Random.Range(-0.32f, 0.32f) * pressure;
+                fairRatio += UnityEngine.Random.Range(-0.04f, 0.04f) * pressure;
             }
 
-            return (flatForward * (vzIdeal * tunedRatio))
-                 + (Vector3.up * (vyIdeal * Mathf.Lerp(0.84f, 1.16f, (tunedRatio - 0.6f) / 0.8f)))
+            return (flatForward * (vzIdeal * fairRatio))
+                 + (Vector3.up * (vyIdeal * Mathf.Lerp(0.90f, 1.10f, (fairRatio - 0.75f) / 0.5f)))
                  + (flatRight * lateralSpeed);
         }
 
-        private void DrawShortArcPreview(Vector3 initialVel, Vector3 origin)
+        private void DrawArcPreview(Vector3 initialVel, Vector3 origin)
         {
-            int points = 11;
+            // Clear 55%-flight guide arc so you can read power & direction relative to the visible hoop!
+            int points = 16;
             trajectoryLine.positionCount = points;
             for (int i = 0; i < points; i++)
             {
-                float t = i * 0.032f;
+                float t = i * 0.042f;
                 Vector3 pt = origin + initialVel * t + 0.5f * Physics.gravity * (t * t);
                 trajectoryLine.SetPosition(i, pt);
             }
@@ -358,7 +372,7 @@ namespace SwishCraft
             if (hasScoredThisShot) return;
 
             NetTriggerSensor sensor = other.GetComponent<NetTriggerSensor>();
-            if (sensor != null && BallVelocity.y < -0.25f)
+            if (sensor != null && BallVelocity.y < -0.20f)
             {
                 hasScoredThisShot = true;
                 bool isCleanSwish = !touchedRim && !touchedBackboard;
