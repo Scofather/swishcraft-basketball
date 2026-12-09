@@ -233,7 +233,8 @@ namespace SwishCraft
     {
         Floor,
         Rim,
-        Backboard
+        Backboard,
+        Defender
     }
 
     public class SurfaceMarker : MonoBehaviour

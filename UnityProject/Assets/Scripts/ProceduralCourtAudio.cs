@@ -15,6 +15,8 @@ namespace SwishCraft
         private AudioClip rimClip;
         private AudioClip boardClip;
         private AudioClip buzzerClip;
+        private AudioClip passClip;
+        private AudioClip catchClip;
 
         private const int SampleRate = 44100;
 
@@ -27,12 +29,16 @@ namespace SwishCraft
             rimClip = BuildRimClangClip();
             boardClip = BuildBackboardThudClip();
             buzzerClip = BuildBuzzerClip();
+            passClip = BuildPassWhooshClip();
+            catchClip = BuildLeatherCatchClip();
         }
 
         public void PlaySwish() => source.PlayOneShot(swishClip, 0.85f);
         public void PlayRimHit(float intensity = 1f) => source.PlayOneShot(rimClip, Mathf.Clamp(intensity, 0.25f, 0.9f));
         public void PlayBoardHit(float intensity = 1f) => source.PlayOneShot(boardClip, Mathf.Clamp(intensity, 0.25f, 0.8f));
         public void PlayBuzzer() => source.PlayOneShot(buzzerClip, 0.75f);
+        public void PlayPassWhoosh() => source.PlayOneShot(passClip, 0.55f);
+        public void PlayBallCatch() => source.PlayOneShot(catchClip, 0.80f);
 
         private AudioClip BuildSwishClip()
         {
@@ -111,6 +117,43 @@ namespace SwishCraft
             }
 
             AudioClip clip = AudioClip.Create("ProcBuzzer", samples, 1, SampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private AudioClip BuildPassWhooshClip()
+        {
+            // Crisp air whoosh as chest pass zips across the court
+            int samples = Mathf.RoundToInt(SampleRate * 0.20f);
+            float[] data = new float[samples];
+            System.Random rng = new System.Random(101);
+            float lp = 0f;
+            for (int i = 0; i < samples; i++)
+            {
+                float t = i / (float)samples;
+                float env = Mathf.Sin(t * Mathf.PI) * 0.65f;
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = Mathf.Lerp(lp, noise, 0.25f);
+                data[i] = lp * env;
+            }
+            AudioClip clip = AudioClip.Create("ProcPass", samples, 1, SampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private AudioClip BuildLeatherCatchClip()
+        {
+            // Punchy leather-on-palms "pop!" when catching a pass in rhythm
+            int samples = Mathf.RoundToInt(SampleRate * 0.09f);
+            float[] data = new float[samples];
+            for (int i = 0; i < samples; i++)
+            {
+                float sec = i / (float)SampleRate;
+                float env = Mathf.Exp(-sec * 52f);
+                float pop = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(260f, 95f, sec / 0.09f) * sec);
+                data[i] = pop * env * 0.9f;
+            }
+            AudioClip clip = AudioClip.Create("ProcCatch", samples, 1, SampleRate, false);
             clip.SetData(data, 0);
             return clip;
         }

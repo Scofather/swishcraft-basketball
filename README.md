@@ -1,32 +1,31 @@
-# SwishCraft 3D — Arcade Time-Attack Basketball (Unity + Web Edition)
+# SwishCraft 3D v2.0 — Pro Playbook Edition (Unity + Web)
 
-A complete 3D mobile & desktop basketball flick-shooting game featuring **60-second Arcade Time-Attack**, **Streak Multipliers (`x1` to `x5`)**, **Clean Swish `+2.0s` time bonuses**, **7 shifting court positions**, and **dynamic moving-hoop difficulty scaling**.
-
----
-
-## Quick Start: Open & Play in Unity (Zero Scene Setup!)
-
-1. Download **`SwishCraft-UnityProject-v1.0.0.zip`** from the [Releases page](https://github.com/Scofather/swishcraft-basketball/releases) (or clone this repo).
-2. Open **Unity Hub** -> **Add project from disk** -> select the **`UnityProject`** folder (works cleanly across **Unity 2021 LTS**, **Unity 2022 LTS**, and **Unity 6**).
-3. Press the **Play** button in any scene!
-   - **`SwishCraftBootstrap.cs`** uses `[RuntimeInitializeOnLoadMethod]` to procedurally generate the 3D court, 16-segment compound-capsule rim, backboard, nylon net, physics materials, synthesized court audio, and mobile Canvas HUD automatically—so you will never hit broken scene GUIDs or missing-prefab errors across Unity versions.
-4. To export to iOS, Android, or WebGL:
-   - Open **File -> Build Settings**, switch platform to **Android** / **iOS** / **WebGL**, and click **Build**.
+A realistic 3D basketball game featuring **5 choreographed NBA/FIBA offensive plays** with articulated teammates, screens, dribble drives, collapsed help defense, **Catch-and-Shoot rhythm mechanics**, **live defensive closeouts & shot blocks**, and a **75-second Pro Playbook Time-Attack mode**.
 
 ---
 
-## Architecture & "Why" Behind Every Technical Choice
+## The 5 Live Basketball Plays
 
-| Script | Responsibility & Key Engineering Rationale |
-| :--- | :--- |
-| `Assets/Scripts/SwishCraftBootstrap.cs` | **Zero-Fragility Scene Bootstrapping:** Spawns `SwishCraftGameManager` automatically when entering Play Mode or launching a mobile build. |
-| `Assets/Scripts/BasketballFlickShooter.cs` | **85ms Rolling Swipe Window + `Screen.dpi` Normalization:** Ignores finger pause while aiming, converts pixel motion to physical inches/sec so tablets and phones feel identical, applies distance-calibrated ballistic launch + backspin torque, and uses `CollisionDetectionMode.ContinuousDynamic` to prevent rim tunneling. |
-| `Assets/Scripts/HoopAssembly.cs` | **16-Capsule Compound Rim Ring:** Replaces hollow `MeshCollider`s (which are slow and glitchy on mobile) with 16 rounded `CapsuleCollider` links arranged in a circle for smooth "around-the-rim" rolls, plus net ripple animation and moving-hoop progression. |
-| `Assets/Scripts/ProceduralCourtAudio.cs` | **In-Memory Audio Synthesis:** Generates crisp nylon swishes, metallic rim clangs, backboard thumps, and the arcade buzzer via `AudioClip.Create`—zero external `.wav` files required. |
-| `Assets/Scripts/SwishCraftGameManager.cs` | **60s Arcade Time-Attack Loop:** Manages the shot clock, `+2.0s` clean-swish rewards, `x1–x5` streak multipliers, 7 court spots (Free Throw to Deep Logo 3PT), smooth camera glides, and `PlayerPrefs` high scores. |
+1. **High Pick & Pop (Top of the Key 3PT):** Set a high screen for your Point Guard at the elbow, force both defenders to blitz the ball-handler, pop back behind the 3-point arc, and shoot off the catch!
+2. **Drive & Kick (Right Wing 3PT):** Your PG penetrates deep into the paint, collapsing your weak-side defender into the key before kicking a crisp chest pass out to your shooting pocket.
+3. **Floppy Pin-Down Screen Curl (Left Wing 3PT):** Start beneath the rim and sprint hard around your Center's sturdy pin-down screen while your trailing defender gets hung up on the pick.
+4. **Horns Give & Go (Free-Throw Elbow Pull-Up):** Cut off the high-post Horns elbow rub into the middle nail for an in-rhythm mid-range pull-up jumper.
+5. **Fastbreak Trailer (Deep Logo 3PT):** Trail the transition break down center court as the defense sinks to protect the rim, catching the pitch-back for a deep 3-pointer.
 
 ---
 
-## Play Immediately in Any Mobile or Desktop Browser
+## Quick Start in Unity (Zero Scene Setup!)
 
-Open `WebPlayable/index.html` (or download `SwishCraft-WebPlayable-v1.0.0.html` from Releases) in any phone or desktop browser—zero server or install required!
+1. Download **`SwishCraft-UnityProject-v2.0.0.zip`** from [Releases](https://github.com/Scofather/swishcraft-basketball/releases/tag/v2.0.0) (or clone this repo).
+2. Open **Unity Hub -> Add project from disk** -> select **`UnityProject`** (works out of the box in **Unity 2021 LTS**, **Unity 2022 LTS**, and **Unity 6**).
+3. Press **Play** in any empty scene — `SwishCraftBootstrap.cs` automatically builds the parquet arena court, 16-capsule rim, articulated teammates & defenders, synthesized court audio, and HUD!
+
+---
+
+## Key Scripts & Realism Engineering
+
+- `Assets/Scripts/CourtPlayerActor.cs`: Articulated 3D teammates and defenders with stride animation, screening stance, live dribbling, and vertical shot-contest closeout jumps.
+- `Assets/Scripts/BasketballPlayDirector.cs`: Multi-stage offensive play choreographer (`DevelopingAction` -> `CrispPassInFlight` -> `CatchAndShootLive` -> `ShotReleased`) + real-time 3D defensive proximity contest meter.
+- `Assets/Scripts/BasketballFlickShooter.cs`: `Screen.dpi`-normalized 85ms flick release window, jump-shot gather elevation, Catch-and-Shoot rhythm tracking (`< 0.95s`), defensive closeout pressure, and shot-block collisions.
+- `Assets/Scripts/HoopAssembly.cs`: 16-segment compound `CapsuleCollider` steel rim ring + backboard + nylon net ripple.
+- `Assets/Scripts/ProceduralCourtAudio.cs`: Zero-dependency synthesized swishes, rim clangs, leather catch pops, pass whooshes, and game buzzer.
